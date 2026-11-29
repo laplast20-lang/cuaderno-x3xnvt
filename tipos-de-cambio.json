@@ -1,7 +1,7 @@
 {
  "fuente": "Banco Central de Bolivia - Tabla de Cotizaciones",
  "url": "https://www.bcb.gob.bo/librerias/indicadores/otras/ultimo.php",
- "fecha": "2026-11-28",
+ "fecha": "2026-11-29",
  "usd_bob": 11.9,
  "clp_bob": 0.0115,
  "clp_por_usd": 1034.5,
@@ -15,7 +15,12 @@
    "fecha": "2026-11-28",
    "usd_bob": 11.9,
    "clp_bob": 0.0115
+  },
+  {
+   "fecha": "2026-11-29",
+   "usd_bob": 11.9,
+   "clp_bob": 0.0115
   }
  ],
- "actualizado": "2026-11-28T20:10:41Z"
+ "actualizado": "2026-11-29T20:36:22Z"
 }
