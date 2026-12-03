@@ -89,6 +89,15 @@ header.top h1{font-size:1.2rem;flex:1}
 .row.ad b{color:var(--ad)}
 .pagado{display:flex;flex-direction:column;gap:10px}
 .pagado .big{padding:16px 14px;font-size:1.05rem;width:100%}
+.box .btn.pagbtn{background:#3FCF6A;color:#06260f;border-color:#3FCF6A;font-weight:800;font-size:1.02rem;box-shadow:0 6px 18px rgba(63,207,106,.25)}
+.pagbtn:active{transform:scale(.98)}
+.xcerrada{display:flex;align-items:center;gap:12px;background:var(--in-bg);color:var(--in);border-radius:14px;padding:12px 14px}
+.xcerrada .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.xcerrada small{opacity:.85;font-weight:500}
+.xcerrada .mini{border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-weight:600;font-size:.8rem}
+.sello{flex:none;width:34px;height:34px;border-radius:50%;background:#3FCF6A;color:#06260f;display:grid;place-items:center;font-weight:800;font-size:1.15rem;box-shadow:0 0 0 4px rgba(63,207,106,.18)}
+.sello.big{width:46px;height:46px;font-size:1.6rem}
+.rhead .cierre{display:flex;align-items:center;gap:10px}
 .okbox{background:var(--in-bg);color:var(--in);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;font-weight:600}
 .okbox small{font-weight:500;opacity:.9}
 .askbox{border:2px solid var(--accent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
@@ -322,14 +331,18 @@ body{margin:0}
       <button class="tile t-tp wide" type="button" data-go="propina"><span class="k">Propinas del mes</span><span class="v num" id="tPr"></span><span class="s num" id="tPrS"></span></button>
     </section>
 
-    <section class="box" aria-label="Horas extras">
+    <section class="box" aria-label="Horas extras" id="xBox">
       <div class="ghead"><h2>Horas extras</h2><span class="v ex num" id="xTot"></span></div>
+      <div id="xCerrada"></div>
+      <div id="xAbierta">
       <div class="pend" id="xList"></div>
       <div class="rows">
         <div class="row"><span>Subtotal de <span id="xMes"></span> <span class="note" id="xDet"></span></span><b class="num ex" id="xSub"></b></div>
         <div class="row sum"><span>Total de <span id="xMes2"></span></span><b class="num ex" id="xAll"></b></div>
       </div>
-      <button class="btn" type="button" id="addExtra">+ Anotar horas extras</button>
+      <button class="btn" type="button" id="addExtra" style="width:100%;margin-top:12px">+ Anotar horas extras</button>
+      <button class="btn pagbtn" type="button" id="xPagBtn" style="width:100%;margin-top:8px">Pagado</button>
+      </div>
     </section>
 
     <section class="box" aria-label="Propinas del mes">
@@ -349,7 +362,7 @@ body{margin:0}
     </section>
 
     <section class="box rep resm" aria-label="Resumen del mes anterior">
-      <div class="rhead"><h2 id="tituloA">Resumen del mes anterior</h2><span class="chip2" id="chipA"></span></div>
+      <div class="rhead"><span class="cierre"><span class="sello big" id="selloA" hidden title="Caja cerrada">✓</span><h2 id="tituloA">Resumen del mes anterior</h2></span><span class="chip2" id="chipA"></span></div>
       <p class="nota-flujo" id="notaA"></p>
       <div id="bodyA"></div>
       <div class="pagado" id="pagadoSec">
@@ -731,6 +744,10 @@ body{margin:0}
       var det=e.mode==="dia"?"Día corrido":String(e.hours).replace(".",",")+(e.hours===1?" hora":" horas")+" × "+money(e.rate||0);
       return '<button type="button" class="xitem" data-xedit="'+e.id+'"><span class="t"><b>'+e.date.slice(8)+'/'+e.date.slice(5,7)+'</b> · '+det+'<small>Toca para editar</small></span><b class="num">'+money(e.amount)+'</b></button>'}).join(""):'<p class="hint">Todavía no anotaste horas extras este mes.</p>';
     $("xTot").textContent=money(ms.ex);$("xMes").textContent=MESES[m];$("xDet").textContent=hd(ms)?"("+hd(ms)+")":"";$("xSub").textContent=money(ms.ex);$("xMes2").textContent=MESES[m];$("xAll").textContent=money(ms.ex);
+    var xp=data.exPagos&&data.exPagos[mk];
+    $("xAbierta").hidden=!!xp;
+    $("xCerrada").innerHTML=xp?'<div class="xcerrada"><span class="sello">✓</span><span class="t"><b>Horas extras de '+MESES[m]+' pagadas</b><small class="num">'+money(ms.ex)+' · pagado el '+fdate(xp.fecha)+'</small></span><button class="mini" type="button" id="xReabrir">Reabrir</button></div>':'';
+    $("xPagBtn").hidden=!ms.ex;
     // Dos resumenes: el mes anterior (ya cobrado, con el boton Pagado) y el mes actual (por cobrar)
     var pdt=new Date(y,m-1,1),py=pdt.getFullYear(),pm=pdt.getMonth(),pk=monthKey(py,pm);
     var pS=sums(data.entries.filter(function(e){return e.date.indexOf(pk)===0}));
@@ -755,7 +772,8 @@ body{margin:0}
     $("tituloA").textContent="Resumen de "+MESES[pm];var adA=adelantosDe(py,pm),adB=adelantosDe(y,m);$("bodyA").innerHTML=cuerpo(pS,gcDe(pk),pk,MESES[pm],adA);
     $("tituloB").textContent="Resumen de "+MESES[m];$("bodyB").innerHTML=cuerpo(ms,gcDe(mk),mk,MESES[m],adB);
     var cobradoA=!!(data.cierres&&data.cierres[pk]);
-    $("chipA").className="chip2 "+(cobradoA?"ok":"warn");$("chipA").textContent=cobradoA?"Cobrado":"Sin marcar como pagado";
+    $("chipA").className="chip2 "+(cobradoA?"ok":"warn");$("chipA").textContent=cobradoA?"Caja cerrada":"Sin marcar como pagado";
+    $("selloA").hidden=!cobradoA;
     $("notaA").textContent=cobradoA?"Esto ya lo cobraste.":"Cuando te paguen, pulsa Pagado.";
     $("porCobrar").textContent=money(ms.in+ms.ex+ms.pr-adB);$("notaB").textContent="Todavía no te pagan "+MESES[m]+". Se va armando con lo que anotes.";
     var cm=data.cierres&&data.cierres[pk];
@@ -957,6 +975,8 @@ body{margin:0}
     var du=sinDescontar(y,m).reduce(function(a,e){return a+e.amount},0);
     $("pagadoTxt").textContent="¿Ya te pagaron? Se cierra la caja de "+MESES[m]+" con ingresos de "+money(r.in+r.ex+r.pr)+" (entradas, horas extras y propinas)."+(du?" Se descuentan "+money(du)+" de adelantos acumulados y la lista de adelantos queda en cero.":"")+" El ahorro no se toca: sigue sumándose.";
     $("pagadoAsk").hidden=false;$("pagadoBtn").hidden=true});
+  $("xPagBtn").addEventListener("click",function(){var t=new Date(),mk=monthKey(view.getFullYear(),view.getMonth());data.exPagos=data.exPagos||{};data.exPagos[mk]={fecha:iso(t.getFullYear(),t.getMonth(),t.getDate())};save();render()});
+  $("xCerrada").addEventListener("click",function(ev){if(!ev.target.closest("#xReabrir"))return;var mk=monthKey(view.getFullYear(),view.getMonth());if(data.exPagos)delete data.exPagos[mk];save();render()});
   $("pagadoNo").addEventListener("click",function(){$("pagadoAsk").hidden=true;$("pagadoBtn").hidden=false});
   $("pagadoSi").addEventListener("click",function(){
     var t=new Date(),pdx=new Date(view.getFullYear(),view.getMonth()-1,1),y=pdx.getFullYear(),m=pdx.getMonth();data.cierres=data.cierres||{};
