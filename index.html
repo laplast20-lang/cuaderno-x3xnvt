@@ -546,6 +546,16 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
 .oescl{display:flex;justify-content:space-between;font-size:.62rem;color:var(--os)}
 .ofrase{margin:0;font-size:.8rem;color:#C9C9D0;line-height:1.4}
 .ovacia{border-style:dashed;min-height:120px;background:transparent}
+.oinv .ic{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:11px 4px;border:0;border-bottom:1px solid #222227;background:transparent;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.oinv .ic:active{background:rgba(255,255,255,.06)}
+.oinv .ic span{display:flex;flex-direction:column;gap:2px;min-width:0}.oinv .ic small{color:#8A8A93;font-size:.72rem}
+.oinv .ic b{white-space:nowrap}
+.oinv .itot{display:flex;justify-content:space-between;padding:10px 4px 4px;color:#B8B8C0;font-size:.8rem}
+body.invp .bar,body.invp #monthbar,body.invp header.top{display:none!important}
+.invvolver{display:none}
+body.invp,body.invp .app{background:#08080A!important}
+body.invp .invvolver{width:max-content;display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.06);color:#fff;font:600 .88rem "Poppins",system-ui,sans-serif;cursor:pointer}
+body.invp #v-inversion{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
 .ovacia::before,.ovacia::after{display:none}
 .vhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .vhead h1{font-family:var(--font-display);font-size:1.4rem;font-weight:500;margin:0;flex:1;display:flex;align-items:center;gap:8px}
@@ -830,6 +840,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 
   <!-- INVERSION -->
   <main class="view" id="v-inversion" hidden>
+    <button class="invvolver" type="button" id="invVolverP">‹ Personal</button>
     <button class="tcstrip num" type="button" id="tcStrip" aria-label="Tipos de cambio del Banco Central de Bolivia. Toca para actualizar"></button>
     <div class="fchips" id="invChips" role="group" aria-label="Carpetas de inversión"></div>
     <section class="invcard" aria-label="Carpeta">
@@ -979,7 +990,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
      <div class="ohm" id="oHm"></div>
      <div><div class="oesc"><em id="oMk"></em></div><div class="oescl"><span>Poco</span><span>Regular</span><span>Bien</span><span>Muy bien</span></div></div>
      <p class="ofrase" id="oFrase"></p></section>
-    <section class="oc ovacia a-vac" aria-label="Espacio libre"></section>
+    <section class="oc a-vac oinv" aria-label="Inversiones"><div class="oh"><span>◈ Inversiones</span><span>comprobantes y motivos</span></div><div id="oInv"></div><button class="obtn" type="button" id="oInvB">Abrir inversiones ›</button></section>
    </div>
   </div>
  </div>
@@ -1399,7 +1410,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   }
 
   function show(v){
-    if(v==="inversion")v="inicio";
+    if(v==="inversion"&&!document.body.classList.contains("invp"))v="inicio";
     vista=v;
     ["inicio","calendario","inversion","respaldo"].forEach(function(n){$("v-"+n).hidden=n!==v});
     document.querySelectorAll(".bar button").forEach(function(b){if(b.dataset.view===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -1724,6 +1735,13 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     if(!invSel||!data.inv.carpetas.some(function(c){return c.id===invSel}))invSel=data.inv.carpetas[0].id;
     return data.inv;
   }
+  window.__invResumen=function(){var d=invData();
+    if(!d.base2){d.base2=1;d.carpetas=d.carpetas.filter(function(c){return !(/^por pagar$/i.test(c.nombre.trim())&&!d.items.some(function(i){return i.carpeta===c.id}))});
+      ["Gastos","Deudas"].forEach(function(n){if(!d.carpetas.some(function(c){return c.nombre.toLowerCase()===n.toLowerCase()}))d.carpetas.push({id:uid(),nombre:n,moneda:"CLP"})});
+      if(!d.carpetas.length)d.carpetas.push({id:uid(),nombre:"Inversión Bolivia",moneda:"BOB"});save()}
+    return d.carpetas.map(function(c){var it=d.items.filter(function(i){return i.carpeta===c.id}),por={};it.forEach(function(i){var mo=i.moneda||c.moneda;por[mo]=(por[mo]||0)+i.monto});
+      var ks=Object.keys(por);return{id:c.id,nombre:c.nombre,n:it.length,txt:ks.length?ks.map(function(mo){return dinero(por[mo],mo)}).join(" + "):dinero(0,c.moneda),bs:TC?it.reduce(function(a,i){return a+tcABs(i.monto,i.moneda||c.moneda)},0):null}})};
+  window.__verInversion=function(id){invData();if(id)invSel=id;invConfirmCarp=false;document.body.classList.add("invp");document.documentElement.classList.add("bn");$("papp").hidden=true;show("inversion");window.scrollTo(0,0)};
   function dinero(n,mon){
     var c=MONEDAS[mon]||MONEDAS.CLP,neg=n<0,a=Math.abs(n),ent=Math.floor(a),dec=Math.round((a-ent)*100);
     if(dec===100){ent++;dec=0}
@@ -1927,7 +1945,10 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
     var vRango=12;
     function spark(vals,col){var mx=Math.max.apply(null,vals.concat([1])),mn=Math.min.apply(null,vals),r=(mx-mn)||1;return'<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" vector-effect="non-scaling-stroke" points="'+vals.map(function(v,i){return (i/(vals.length-1)*100).toFixed(1)+","+(24-(v-mn)/r*22).toFixed(1)}).join(" ")+'"/></svg>'}
+    function invPinta(){var L=[];try{L=window.__invResumen?window.__invResumen():[]}catch(e){}
+      $("oInv").innerHTML=L.map(function(c){return'<button type="button" class="ic" data-inv="'+c.id+'"><span><span>'+esc(c.nombre)+'</span><small>'+c.n+(c.n===1?' comprobante':' comprobantes')+'</small></span><b class="num">'+c.txt+'</b></button>'}).join("")||'<p style="color:#8A8A93;font-size:.8rem">Sin carpetas todavía.</p>';}
     function vRender(){
+      invPinta();
       var t=new Date(),y=t.getFullYear(),m=t.getMonth(),mk=monthKey(y,m),pm=new Date(y,m-1,1),pk=monthKey(pm.getFullYear(),pm.getMonth());
       var de=function(k){return sums(data.entries.filter(function(e){return e.date.indexOf(k)===0}))},r=de(mk),rp=de(pk);
       var SF=(data.pref&&data.pref.salario)||0,sal=SF||r.in+r.ex+r.pr,salp=SF||rp.in+rp.ex+rp.pr,pc=function(v){return String(Math.round(v*10)/10).replace(".",",")+" %"};
@@ -2010,7 +2031,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     }
     $("pFolds").addEventListener("click",function(ev){var b=ev.target.closest("[data-f]");if(b){abierta=b.dataset.f;pinta();$("papp").scrollTop=0;return}if(ev.target.closest("#pMas")){$("pNueva").hidden=false;$("pNombre").focus()}});
     document.querySelector(".vsal").addEventListener("click",function(){anotarRapido("salario")});
-    $("pDentro").addEventListener("click",function(ev){var q=ev.target.closest("[data-q]");if(q){anotarRapido(q.dataset.q);return}if(ev.target.closest(".cir.tri")){window.__abrirMonte();return}if(ev.target.closest(".a-aho")){anotarRapido("ahorro");return}if(false){var t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);render();openDay(t.getDate(),"ahorro")}});
+    $("pDentro").addEventListener("click",function(ev){var iv=ev.target.closest("[data-inv]");if(iv){window.__verInversion(iv.dataset.inv);return}if(ev.target.closest("#oInvB")){window.__verInversion();return}var q=ev.target.closest("[data-q]");if(q){anotarRapido(q.dataset.q);return}if(ev.target.closest(".cir.tri")){window.__abrirMonte();return}if(ev.target.closest(".a-aho")){anotarRapido("ahorro");return}if(false){var t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);render();openDay(t.getDate(),"ahorro")}});
     $("pCrear").addEventListener("click",function(){var n=$("pNombre").value.trim();if(!n)return;P.carpetas.push({id:"c"+Date.now(),nombre:n,items:[]});sv();$("pNombre").value="";$("pNueva").hidden=true;pinta()});
     $("pVolver").addEventListener("click",function(){var pt=$("portada");pt.hidden=false;pt.classList.remove("fuera");document.body.classList.add("splash");$("papp").hidden=true});
     function abrir(){var pt=$("portada");sv();abierta=P.carpetas[0].id;$("papp").hidden=false;pinta();$("papp").scrollTop=0;pt.classList.add("fuera");setTimeout(function(){pt.hidden=true},500)}
@@ -2114,6 +2135,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   $("entrar").addEventListener("click",function(){var pt=$("portada");pt.classList.add("fuera");document.body.classList.remove("splash");setTimeout(function(){pt.hidden=true},500);window.scrollTo(0,0)});
   tcStrip();setTimeout(function(){tcActualizar()},400);
   load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();
+  $("invVolverP").addEventListener("click",function(){document.body.classList.remove("invp");document.documentElement.classList.remove("bn");show("inicio");$("papp").hidden=false;try{window.__refrescarPersonal&&window.__refrescarPersonal()}catch(e){}});
   window.__cuadernoRecargar=function(){load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();try{if(!$("v-inversion").hidden)invRender()}catch(e){}try{window.__refrescarPersonal&&window.__refrescarPersonal()}catch(e){}};
   var h=(location.hash||"").replace("#","");show(["inicio","calendario","respaldo"].indexOf(h)>=0?h:"inicio");
   window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(["inicio","calendario","respaldo"].indexOf(h)>=0&&h!==vista)show(h)});
@@ -2129,6 +2151,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 .nube.err i{background:#F87171}
 .nube[hidden]{display:none}
 body:not(.splash) .nube{display:none}
+body:has(#portada[hidden]) .nube{display:none}
 .login{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(80% 50% at 50% 0%,#1E1E24,transparent 70%),#000;color:#fff;font-family:"Poppins",system-ui,sans-serif}
 .login[hidden]{display:none}
 .lgbox{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
