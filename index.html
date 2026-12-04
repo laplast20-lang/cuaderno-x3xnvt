@@ -902,7 +902,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 <div class="portada" id="portada" role="dialog" aria-label="Bienvenida">
   <div class="cen">
     <p class="nom">Mi Cuaderno del Mes</p>
-    <div class="gos"><button class="go" type="button" id="entrar">Trabajo</button><button class="go alt" type="button" id="entrarNotas">Notas</button><button class="go per" type="button" id="entrarPersonal">Personal</button></div>
+    <div class="gos" id="gosBox"><button class="go" type="button" id="entrar">Trabajo</button><button class="go alt" type="button" id="entrarNotas">Notas</button><button class="go per" type="button" id="entrarPersonal">Personal</button></div>
   </div>
 </div>
 
@@ -2103,8 +2103,156 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   $("entrar").addEventListener("click",function(){var pt=$("portada");pt.classList.add("fuera");document.body.classList.remove("splash");setTimeout(function(){pt.hidden=true},500);window.scrollTo(0,0)});
   tcStrip();setTimeout(function(){tcActualizar()},400);
   load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();
+  window.__cuadernoRecargar=function(){load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();try{if(!$("v-inversion").hidden)invRender()}catch(e){}try{window.__refrescarPersonal&&window.__refrescarPersonal()}catch(e){}};
   var h=(location.hash||"").replace("#","");show(["inicio","calendario","inversion","respaldo"].indexOf(h)>=0?h:"inicio");
   window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(["inicio","calendario","inversion","respaldo"].indexOf(h)>=0&&h!==vista)show(h)});
+})();
+</script>
+
+<!-- Sincronizar entre teléfono y computadora (Supabase) -->
+<style>
+.nube{position:fixed;z-index:44;right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:7px 12px;font:600 .78rem/1 "Poppins",system-ui,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.nube i{width:8px;height:8px;border-radius:50%;background:#8A8A93;font-style:normal}
+.nube.ok i{background:#A6F24A;box-shadow:0 0 8px #A6F24A}
+.nube.sube i{background:#FBBF24}
+.nube.err i{background:#F87171}
+.nube[hidden]{display:none}
+.login{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(80% 50% at 50% 0%,#1E1E24,transparent 70%),#000;color:#fff;font-family:"Poppins",system-ui,sans-serif}
+.login[hidden]{display:none}
+.lgbox{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+.lgbox .k{font-family:ui-monospace,Menlo,monospace;font-size:.7rem;letter-spacing:.2em;color:#8A8A93}
+.lgbox h1{margin:0;font-size:2.2rem;font-weight:600}
+.lgbox p{margin:0 0 14px;color:#B8B8C0;font-size:.92rem;line-height:1.45}
+.lg{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.08);color:#fff;font:600 1rem "Poppins",system-ui,sans-serif;cursor:pointer}
+.lg.g{background:#fff;color:#111;border-color:#fff}
+.lg[hidden]{display:none}
+.lgsin{border:0;background:transparent;color:#8A8A93;font:500 .84rem "Poppins",system-ui,sans-serif;padding:10px;text-decoration:underline;cursor:pointer}
+.sapp{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.sapp[hidden]{display:none}
+.sbox{width:100%;max-width:400px;background:#0B0B0D;border:1px solid #2A2A2E;padding:20px;display:flex;flex-direction:column;gap:12px;color:#F2F2F4;font-family:"Poppins",system-ui,sans-serif}
+.sbox .k{font-family:ui-monospace,Menlo,monospace;font-size:.66rem;letter-spacing:.14em;color:#8A8A93}
+.sbox h2{margin:0;font-size:1.3rem;font-weight:600}
+.sbox p{margin:0;color:#B8B8C0;font-size:.86rem;line-height:1.45}
+.sbox input{width:100%;box-sizing:border-box;background:#000;border:1px solid #3A3A40;color:#fff;padding:12px;font:inherit;font-size:1rem}
+.sbox input:focus{outline:none;border-color:#A6F24A}
+.sbox .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbox button{padding:12px;font:700 .92rem "Poppins",system-ui,sans-serif;border:1px solid #3A3A40;background:#000;color:#fff;cursor:pointer}
+.sbox button.pri{background:#fff;color:#000;border-color:#fff}
+.sbox .msg{min-height:1.2em;font-size:.82rem;color:#A6F24A}
+.sbox .msg.mal{color:#F87171}
+.sbox .x{position:absolute;right:12px;top:10px;border:0;background:transparent;color:#8A8A93;font-size:1.2rem;padding:4px 8px}
+</style>
+<div class="login" id="loginApp" hidden role="dialog" aria-modal="true" aria-labelledby="lgTit">
+ <div class="lgbox">
+  <span class="k">MI CUADERNO DEL MES</span>
+  <h1 id="lgTit">Bienvenido</h1>
+  <p>Entra con tu cuenta y tus datos estarán iguales en tu teléfono y tu computadora.</p>
+  <button type="button" class="lg g" id="lgGoogle" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+  <button type="button" class="lg" id="lgCrear">Crear cuenta con correo</button>
+  <button type="button" class="lg" id="lgEntrar">Ya tengo cuenta · Entrar</button>
+  <button type="button" class="lgsin" id="lgSin">Seguir sin cuenta (solo en este aparato)</button>
+ </div>
+</div>
+<button type="button" class="nube" id="nubeBtn" hidden aria-label="Sincronizar"><i></i><span id="nubeTxt">Sincronizar</span></button>
+<div class="sapp" id="sApp" hidden role="dialog" aria-modal="true" aria-labelledby="sTit">
+ <div class="sbox" style="position:relative">
+  <button type="button" class="x" id="sCerrar" aria-label="Cerrar">✕</button>
+  <span class="k">TELÉFONO + COMPUTADORA</span><h2 id="sTit">Sincronizar</h2>
+  <div id="sFuera">
+   <p style="margin-bottom:10px">Entra con tu correo en cada aparato y lo que anotes en uno aparece en el otro al instante.</p>
+   <form id="sForm" style="display:flex;flex-direction:column;gap:8px" autocomplete="on">
+    <input id="sMail" type="email" autocomplete="username" placeholder="Tu correo" required>
+    <input id="sPass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" minlength="6" required>
+    <div class="fila"><button type="button" id="sNueva">Crear cuenta</button><button type="submit" class="pri">Entrar</button></div>
+   </form>
+  </div>
+  <div id="sDentro" hidden style="display:flex;flex-direction:column;gap:10px">
+   <p id="sQuien"></p>
+   <div class="fila"><button type="button" id="sAhora" class="pri">Sincronizar ahora</button><button type="button" id="sSalir">Salir</button></div>
+  </div>
+  <div id="sElige" hidden style="display:flex;flex-direction:column;gap:10px">
+   <p id="sEligeTxt"></p>
+   <div class="fila"><button type="button" id="sUsarNube" class="pri">Usar los de la nube</button><button type="button" id="sUsarAqui">Usar los de aquí</button></div>
+  </div>
+  <div class="msg" id="sMsg" role="status"></div>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.75.0/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var URL_SB="https://kpeczgicysdyfdvlbdpv.supabase.co",LLAVE="sb_publishable_mMQdhRi11LE_LO-ppdemhw_t7m2YPQU";
+  var CLAVES=["mi-cuaderno-v2","mi-cuaderno-notas-v1","mi-cuaderno-personal-v1","cuaderno-tasa"],META="cuaderno-sync";
+  var $=function(i){return document.getElementById(i)};
+  var sb=null,usuario=null,canal=null,aplicando=false,tSubir=null,pendiente=null;
+  var meta={t:0,dev:""};try{var m=JSON.parse(localStorage.getItem(META));if(m)meta=m}catch(e){}
+  if(!meta.dev){meta.dev="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);guardaMeta()}
+  function guardaMeta(){try{Storage.prototype.__set.call(localStorage,META,JSON.stringify(meta))}catch(e){try{localStorage.setItem(META,JSON.stringify(meta))}catch(_){}}}
+  function estado(c,t){var b=$("nubeBtn");b.className="nube"+(c?" "+c:"");$("nubeTxt").textContent=t}
+  function msg(t,mal){$("sMsg").textContent=t||"";$("sMsg").className="msg"+(mal?" mal":"")}
+  // Vigila los guardados del cuaderno para subirlos
+  var setOrig=Storage.prototype.setItem;Storage.prototype.__set=setOrig;
+  Storage.prototype.setItem=function(k,v){setOrig.call(this,k,v);if(this===localStorage&&!aplicando&&CLAVES.indexOf(k)>=0){meta.t=Date.now();guardaMeta();programar()}};
+  function paquete(){var d={};CLAVES.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)d[k]=v});return d}
+  function programar(){if(!usuario)return;estado("sube","Guardando…");clearTimeout(tSubir);tSubir=setTimeout(subir,600)}
+  function subir(){if(!usuario||!sb)return Promise.resolve();var t=meta.t||Date.now();
+    return sb.from("cuaderno").upsert({user_id:usuario.id,datos:paquete(),actualizado:t,dispositivo:meta.dev}).then(function(r){
+      if(r.error){estado("err","Sin conexión");return}meta.rt=t;guardaMeta();estado("ok","Sincronizado")})}
+  function cuantos(d){try{return JSON.parse(d["mi-cuaderno-v2"]).entries.length}catch(e){return 0}}
+  function aplicar(fila){var d=fila.datos||{},antes=paquete(),cambioOtros=false;
+    try{setOrig.call(localStorage,"cuaderno-respaldo-antes-sync",JSON.stringify({t:Date.now(),datos:antes}))}catch(e){}
+    aplicando=true;try{CLAVES.forEach(function(k){if(d[k]!==undefined&&d[k]!==antes[k]){setOrig.call(localStorage,k,d[k]);if(k!=="mi-cuaderno-v2")cambioOtros=true}})}finally{aplicando=false}
+    meta.t=fila.actualizado;meta.rt=fila.actualizado;guardaMeta();
+    try{window.__cuadernoRecargar&&window.__cuadernoRecargar()}catch(e){}
+    if(window.__monteRefrescar)try{window.__monteRefrescar()}catch(e){}
+    if(cambioOtros){var abierto=[].some.call(document.querySelectorAll(".scrim,.qapp,.sapp"),function(x){return!x.hidden});if(!abierto&&$("papp").hidden&&$("napp").hidden)location.reload();else pendiente=true}
+    estado("ok","Sincronizado")}
+  function traer(primera){if(!usuario)return Promise.resolve();
+    return sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){
+      if(r.error){estado("err","Sin conexión");return}
+      var f=r.data,loc=paquete();
+      if(!f){return subir()}
+      if(primera&&!meta.rt&&cuantos(loc)>0&&JSON.stringify(f.datos)!==JSON.stringify(loc)){
+        $("sFuera").hidden=true;$("sDentro").hidden=true;$("sElige").hidden=false;$("sApp").hidden=false;
+        $("sEligeTxt").textContent="En la nube hay "+cuantos(f.datos)+" anotaciones (guardadas el "+new Date(f.actualizado).toLocaleString("es-CL")+"). En este aparato hay "+cuantos(loc)+". ¿Cuáles quieres conservar? Los otros se reemplazan (queda una copia de respaldo en este aparato).";
+        estado("sube","Elige qué datos usar");return}
+      if(f.actualizado>(meta.t||0))aplicar(f);else if((meta.t||0)>f.actualizado)return subir();else estado("ok","Sincronizado")})}
+  function escuchar(){if(canal)sb.removeChannel(canal);
+    canal=sb.channel("cuaderno-"+usuario.id).on("postgres_changes",{event:"*",schema:"public",table:"cuaderno",filter:"user_id=eq."+usuario.id},function(p){var f=p.new;if(f&&f.dispositivo!==meta.dev&&f.actualizado>(meta.t||0))aplicar(f)}).subscribe()}
+  function pintaDentro(){var on=!!usuario;$("sFuera").hidden=on;$("sDentro").hidden=!on;$("sElige").hidden=true;
+    if(on)$("sQuien").innerHTML="Conectado como <b>"+usuario.email.replace(/[<>&]/g,"")+"</b>. Lo que anotes aquí aparece al instante en tus otros aparatos.";}
+  var SIN="cuaderno-sin-cuenta";
+  function bienvenida(ver){$("loginApp").hidden=!ver}
+  function conUsuario(u){usuario=u;pintaDentro();if(u){bienvenida(false);$("sApp").hidden=true}if(u){estado("sube","Conectando…");traer(true).then(escuchar)}else{estado("","Sincronizar");if(canal){sb.removeChannel(canal);canal=null}}}
+  function iniciar(){var b=$("nubeBtn");b.hidden=false;
+    if(!window.supabase||!window.supabase.createClient){estado("err","Sin conexión");return}
+    sb=window.supabase.createClient(URL_SB,LLAVE,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"cuaderno-sesion"}});
+    sb.auth.getSession().then(function(r){var u=r.data&&r.data.session?r.data.session.user:null;conUsuario(u);if(!u&&localStorage.getItem(SIN)!=="1")bienvenida(true)});
+    fetch(URL_SB+"/auth/v1/settings",{headers:{apikey:LLAVE}}).then(function(r){return r.json()}).then(function(j){if(j&&j.external&&j.external.google)$("lgGoogle").hidden=false}).catch(function(){});
+    sb.auth.onAuthStateChange(function(ev,ses){if(ev==="SIGNED_IN"&&(!usuario||usuario.id!==ses.user.id))conUsuario(ses.user);if(ev==="SIGNED_OUT")conUsuario(null)});
+    document.addEventListener("visibilitychange",function(){if(!document.hidden&&usuario){traer(false);if(pendiente){pendiente=false;location.reload()}}});
+    window.addEventListener("online",function(){if(usuario)traer(false)})}
+  $("lgGoogle").addEventListener("click",function(){if(!sb)return;sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://laplast20-lang.github.io/cuaderno-x3xnvt/"}})});
+  function abrirCorreo(crear){bienvenida(false);msg(crear?"Escribe tu correo y una contraseña nueva, y toca Crear cuenta.":"");pintaDentro();$("sApp").hidden=false;$("sApp").dataset.desde="bienvenida";setTimeout(function(){$("sMail").focus()},60)}
+  $("lgCrear").addEventListener("click",function(){abrirCorreo(true)});
+  $("lgEntrar").addEventListener("click",function(){abrirCorreo(false)});
+  $("lgSin").addEventListener("click",function(){try{localStorage.setItem(SIN,"1")}catch(e){}bienvenida(false)});
+  $("nubeBtn").addEventListener("click",function(){msg("");pintaDentro();$("sApp").hidden=false});
+  $("sCerrar").addEventListener("click",function(){$("sApp").hidden=true;if($("sApp").dataset.desde==="bienvenida"&&!usuario){$("sApp").dataset.desde="";bienvenida(true)}});
+  $("sForm").addEventListener("submit",function(ev){ev.preventDefault();if(!sb)return msg("Sin conexión a internet.",true);msg("Entrando…");
+    sb.auth.signInWithPassword({email:$("sMail").value.trim(),password:$("sPass").value}).then(function(r){
+      if(r.error)return msg(/confirm/i.test(r.error.message)?"Primero confirma tu correo: toca el enlace que te llegó.":"Correo o contraseña incorrectos.",true);
+      $("sPass").value="";msg("¡Listo! Ya estás conectado.");conUsuario(r.data.user)})});
+  $("sNueva").addEventListener("click",function(){if(!sb)return msg("Sin conexión a internet.",true);var e=$("sMail").value.trim(),pw=$("sPass").value;
+    if(!e||pw.length<6)return msg("Escribe tu correo y una contraseña de al menos 6 letras o números.",true);msg("Creando tu cuenta…");
+    sb.auth.signUp({email:e,password:pw,options:{emailRedirectTo:"https://laplast20-lang.github.io/cuaderno-x3xnvt/"}}).then(function(r){
+      if(r.error)return msg("No se pudo crear: "+r.error.message,true);
+      if(r.data.session){$("sPass").value="";msg("¡Cuenta creada y conectada!");conUsuario(r.data.user)}
+      else msg("Te mandamos un correo. Toca el enlace para confirmar y luego vuelve aquí y toca Entrar.")})});
+  $("sAhora").addEventListener("click",function(){msg("Sincronizando…");traer(false).then(function(){msg("Todo al día ✓")})});
+  $("sSalir").addEventListener("click",function(){sb.auth.signOut().then(function(){msg("Saliste. Tus datos siguen en este aparato.");pintaDentro()})});
+  $("sUsarNube").addEventListener("click",function(){sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){if(r.data){aplicar(r.data);meta.rt=r.data.actualizado;guardaMeta()}$("sElige").hidden=true;pintaDentro();msg("Listo: usando los datos de la nube.")})});
+  $("sUsarAqui").addEventListener("click",function(){meta.t=Date.now();guardaMeta();subir().then(function(){$("sElige").hidden=true;pintaDentro();msg("Listo: la nube ahora tiene los datos de este aparato.")})});
+  iniciar();
 })();
 </script>
 </body>
