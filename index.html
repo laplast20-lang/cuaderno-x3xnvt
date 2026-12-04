@@ -692,7 +692,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 <body>
 <div class="wrap">
   <header class="top">
-    <button class="chip" id="hoyBtn" type="button">Hoy</button>
+    <button class="chip" id="hoyBtn" type="button" aria-label="Volver a la portada">‹ Portada</button>
     <span style="flex:1"></span>
     <button class="chip" id="notasBtn" type="button">✎ Notas</button>
   </header>
@@ -1521,7 +1521,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   $("irMes").addEventListener("click",function(){view=new Date(+$("selAnio").value,+$("selMes").value,1);$("jump").hidden=true;render()});
   $("prev").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);render()});
   $("next").addEventListener("click",function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);render()});
-  $("hoyBtn").addEventListener("click",function(){var t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);render()});
+  $("hoyBtn").addEventListener("click",function(){var t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);render();try{document.querySelectorAll(".scrim").forEach(function(x){x.hidden=true})}catch(e){}var pt=$("portada");pt.hidden=false;pt.classList.remove("fuera");document.body.classList.add("splash");window.scrollTo(0,0)});
   document.querySelectorAll(".bar button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.view)})});
 
   // ---------- Gastos por categoria: ver, agregar, cambiar o borrar
