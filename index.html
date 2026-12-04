@@ -720,7 +720,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   <main class="view" id="v-inicio">
     <section class="panel" aria-label="Panel">
       <div class="phead"><h1>Hola, <span>Juan Carlos</span></h1><p id="pSubt">Así va tu dinero este mes</p></div>
-      <div class="ppills"><button class="ppill" type="button" aria-pressed="true">Panel</button><button class="ppill" type="button" data-pv="calendario">Calendario</button><button class="ppill" type="button" data-pv="inversion">Inversión</button></div>
+      <div class="ppills"><button class="ppill" type="button" aria-pressed="true">Panel</button><button class="ppill" type="button" data-pv="calendario">Calendario</button></div>
       <div class="pgrid">
         <div class="pc"><div class="pch"><h2>Gastos del mes</h2><span class="num" style="color:var(--out);font-weight:600" id="pGTot"></span></div>
           <div class="ptabs"><button class="ptab" type="button" data-gt="cat" aria-pressed="true">Categorías</button><button class="ptab" type="button" data-gt="bil" aria-pressed="false">Billeteras</button></div>
@@ -1010,7 +1010,6 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 <nav class="bar" aria-label="Secciones"><span class="brand"><i>✦</i>Mi Cuaderno</span><div>
   <button type="button" data-view="inicio"><b>⌂</b>Inicio</button>
   <button type="button" data-view="calendario"><b>▦</b>Calendario</button>
-  <button type="button" data-view="inversion"><b>◈</b>Inversión</button>
   <button type="button" data-view="respaldo"><b>⇩</b>Respaldo</button>
 </div></nav>
 
@@ -1400,6 +1399,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   }
 
   function show(v){
+    if(v==="inversion")v="inicio";
     vista=v;
     ["inicio","calendario","inversion","respaldo"].forEach(function(n){$("v-"+n).hidden=n!==v});
     document.querySelectorAll(".bar button").forEach(function(b){if(b.dataset.view===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -2115,8 +2115,8 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   tcStrip();setTimeout(function(){tcActualizar()},400);
   load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();
   window.__cuadernoRecargar=function(){load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();try{if(!$("v-inversion").hidden)invRender()}catch(e){}try{window.__refrescarPersonal&&window.__refrescarPersonal()}catch(e){}};
-  var h=(location.hash||"").replace("#","");show(["inicio","calendario","inversion","respaldo"].indexOf(h)>=0?h:"inicio");
-  window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(["inicio","calendario","inversion","respaldo"].indexOf(h)>=0&&h!==vista)show(h)});
+  var h=(location.hash||"").replace("#","");show(["inicio","calendario","respaldo"].indexOf(h)>=0?h:"inicio");
+  window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(["inicio","calendario","respaldo"].indexOf(h)>=0&&h!==vista)show(h)});
 })();
 </script>
 
@@ -2128,6 +2128,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 .nube.sube i{background:#FBBF24}
 .nube.err i{background:#F87171}
 .nube[hidden]{display:none}
+body:not(.splash) .nube{display:none}
 .login{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(80% 50% at 50% 0%,#1E1E24,transparent 70%),#000;color:#fff;font-family:"Poppins",system-ui,sans-serif}
 .login[hidden]{display:none}
 .lgbox{width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
