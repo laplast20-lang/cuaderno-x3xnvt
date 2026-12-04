@@ -1379,13 +1379,6 @@ html.bn .x{border-color:#3A3A40;color:#fff}
         '<div class="row sub2"><span>Subtotal: salario</span><b class="num">'+money(S.in+S.ex+S.pr)+'</b></div>'+
         '<div class="row ad"><span>Adelantos <span class="note" style="color:inherit;opacity:.8">(se descuentan al pagar)</span></span><b class="num">'+money(adel)+'</b></div>'+
         '<div class="row sub2"><span>Salario a cobrar</span><b class="num">'+money(neto)+'</b></div></div>';
-      h2+='<h3>Gastos</h3><div class="rows">'+GCATS.filter(function(c){return c!=="Otros"||gcM[c]>0}).map(function(c){return '<div class="row"><span>'+c+'</span><b class="num out">'+money(gcM[c])+'</b></div>'}).join("")+
-        '<div class="row sub2"><span>Subtotal de gastos</span><b class="num out">'+money(S.out)+'</b></div></div>';
-      h2+='<h3>Ahorro</h3><div class="rows"><div class="row"><span>Ahorro de meses anteriores</span><b class="num sv">'+money(ahPrev)+'</b></div>'+
-        '<div class="row"><span>Ahorro de '+mes+'</span><b class="num sv">'+money(S.ah)+'</b></div>'+
-        '<div class="row sub2"><span>Ahorro acumulado (Copec Pay)</span><b class="num sv">'+money(ahHasta)+'</b></div></div>';
-      h2+='<div class="rows" style="margin-top:6px"><div class="row"><span>Subtotal: gastos + ahorro del mes</span><b class="num">'+money(S.out+S.ah)+'</b></div>'+
-        '<div class="row sum"><span>Total de '+mes+'</span><b class="num">'+money(totalMes)+'</b></div></div>';
       return h2;
     }
     function gcDe(mkey){var o={};GCATS.forEach(function(c){o[c]=0});data.entries.forEach(function(e){if(e.type==="gasto"&&e.date.indexOf(mkey)===0)o[GCATS.indexOf(e.cat)>=0?e.cat:"Otros"]+=e.amount});return o}
@@ -2165,6 +2158,9 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 .nube.err i{background:#F87171}
 .nube[hidden]{display:none}
 body:not(.splash) .nube{display:none}
+#v-inicio .panel .pgrid,#v-inicio .gbox,#v-inicio section[aria-label="Billeteras"]{display:none!important}
+#v-inicio .tiles .t-sv{display:none!important}
+#v-inicio .tiles .t-ex{grid-column:1/-1}
 body:has(#portada[hidden]) .nube{display:none}
 .login{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(80% 50% at 50% 0%,#1E1E24,transparent 70%),#000;color:#fff;font-family:"Poppins",system-ui,sans-serif}
 .login[hidden]{display:none}
