@@ -1005,7 +1005,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
 <div class="qapp" id="qApp" hidden role="dialog" aria-modal="true" aria-labelledby="qTit">
  <form class="qbox" id="qForm" autocomplete="off">
   <span class="k">ANOTAR</span><h2 id="qTit"></h2><small id="qSub"></small>
-  <div class="qdir" id="qDir" hidden><button type="button" data-dir="1" aria-pressed="true">Depositar</button><button type="button" data-dir="-1" aria-pressed="false">Retirar</button></div>
+  <div class="qdir" id="qDir" hidden><button type="button" data-dir="1" aria-pressed="true">Ahorro del mes</button><button type="button" data-dir="-1" aria-pressed="false">Retirar</button></div>
   <input type="hidden" id="qActual"><small id="qLbl" style="color:#8A8A93;font-size:.74rem"></small><label class="qm"><span>$</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
   <div class="qbt"><button type="button" id="qNo">Cancelar</button><button type="submit">Guardar</button></div>
  </form>
@@ -2010,11 +2010,13 @@ html.bn .x{border-color:#3A3A40;color:#fff}
       $("qTit").textContent=ah?"Ahorro":(NOMQ[q]||q);$("qSub").textContent=ah?"Copec Pay · hoy, "+d.getDate()+" de "+MESES[d.getMonth()].toLowerCase():"Gastos de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear();
       $("qDir").hidden=!ah;$("qDir").querySelectorAll("button").forEach(function(b,i){b.setAttribute("aria-pressed",i===0)});
       var ip=q==="extra"||q==="propina";if(ip){$("qTit").textContent=q==="extra"?"Horas extras":"Propinas";$("qSub").textContent="Total de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear()}
-      var mk=hoyK().slice(0,7),tot=ah?0:data.entries.reduce(function(a,e){return (ip?e.type===q:e.type==="gasto"&&e.cat===q)&&e.date.indexOf(mk)===0?a+e.amount:a},0);
-      $("qActual").value=tot;$("qLbl").textContent=ah?"¿Cuánto?":"Total del mes · cámbialo o déjalo en 0";
-      $("qMonto").value=ah?"":String(tot).replace(/\B(?=(\d{3})+(?!\d))/g,".");$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus();try{$("qMonto").select()}catch(e){}},60)}
+      var mk=hoyK().slice(0,7),tot=data.entries.reduce(function(a,e){return (ah?e.type==="ahorro"&&(e.dir||1)===1:ip?e.type===q:e.type==="gasto"&&e.cat===q)&&e.date.indexOf(mk)===0?a+e.amount:a},0);
+      if(ah)$("qSub").textContent="Copec Pay · "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear();
+      $("qActual").value=tot;$("qLbl").textContent=ah?"Ahorrado este mes · cámbialo o déjalo en 0 para borrarlo":"Total del mes · cámbialo o déjalo en 0";
+      $("qMonto").value=String(tot).replace(/\B(?=(\d{3})+(?!\d))/g,".");$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus();try{$("qMonto").select()}catch(e){}},60)}
     function qCerrar(){$("qApp").hidden=true;$("qMonto").blur()}
-    $("qDir").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("qDir").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})});
+    $("qDir").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("qDir").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+      var ret=b.dataset.dir==="-1",t0=Number($("qActual").value)||0;$("qLbl").textContent=ret?"¿Cuánto sacas de tu ahorro?":"Ahorrado este mes · cámbialo o déjalo en 0 para borrarlo";$("qMonto").value=ret?"":String(t0).replace(/\B(?=(\d{3})+(?!\d))/g,".");$("qMonto").focus()});
     $("qNo").addEventListener("click",qCerrar);
     $("qApp").addEventListener("click",function(ev){if(ev.target===$("qApp"))qCerrar()});
     $("qForm").addEventListener("submit",function(ev){ev.preventDefault();var raw=String($("qMonto").value).trim(),v=raw===""?0:Math.round(parseFloat(raw.replace(/\./g,"").replace(",",".")));if(!(v>=0))return;
@@ -2022,7 +2024,12 @@ html.bn .x{border-color:#3A3A40;color:#fff}
         var mk1=hoyK().slice(0,7),r1=sums(data.entries.filter(function(e){return e.date.indexOf(mk1)===0})),S1=(v||r1.in)+r1.ex+r1.pr,a1=r1.ah>0?r1.ah:0,pp=function(x){return S1?Math.round(x/S1*100)+" %":"0 %"};
         var t1=$("qOk");t1.textContent=v?"✓ Salario "+money(v)+" · gastos "+pp(r1.out)+" · ahorro "+pp(a1)+" · te queda "+money(S1-r1.out-a1):"✓ Se usa el salario de Trabajo";t1.hidden=false;clearTimeout(t1._t);t1._t=setTimeout(function(){t1.hidden=true},3500);return}
       var ah=qTipo==="ahorro",dir=ah&&$("qDir").querySelector('[aria-pressed="true"]').dataset.dir==="-1"?-1:1,msg;
-      if(ah){if(!(v>0))return;data.entries.push({id:uid(),type:"ahorro",amount:v,hours:0,rate:0,mode:"",cat:"",note:"",date:hoyK(),dir:dir});msg="✓ Anotado "+money(v)+" en Ahorro"}
+      if(ah&&dir===-1){if(!(v>0))return;data.entries.push({id:uid(),type:"ahorro",amount:v,hours:0,rate:0,mode:"",cat:"",note:"",date:hoyK(),dir:-1});msg="✓ Retirado "+money(v)+" del Ahorro"}
+      else if(ah){var mkA=hoyK().slice(0,7),misA=data.entries.filter(function(e){return e.type==="ahorro"&&(e.dir||1)===1&&e.date.indexOf(mkA)===0}).sort(function(a,b){return a.date<b.date?1:-1}),curA=misA.reduce(function(a,e){return a+e.amount},0);
+        if(v===curA){qCerrar();return}
+        if(v>curA)data.entries.push({id:uid(),type:"ahorro",amount:v-curA,hours:0,rate:0,mode:"",cat:"",note:"",date:hoyK(),dir:1});
+        else{var sobA=curA-v,quA={};misA.forEach(function(e){if(sobA<=0)return;if(e.amount<=sobA){sobA-=e.amount;quA[e.id]=1}else{e.amount-=sobA;sobA=0;delete e.example}});data.entries=data.entries.filter(function(e){return!quA[e.id]})}
+        msg=v?"✓ Ahorro de este mes queda en "+money(v):"✓ Ahorro de este mes borrado"}
       else{var ip2=qTipo==="extra"||qTipo==="propina",mk=hoyK().slice(0,7),mis=data.entries.filter(function(e){return (ip2?e.type===qTipo:e.type==="gasto"&&e.cat===qTipo)&&e.date.indexOf(mk)===0}).sort(function(a,b){return a.date<b.date?1:-1}),cur=mis.reduce(function(a,e){return a+e.amount},0);
         if(v===cur){qCerrar();return}
         if(v>cur)data.entries.push(ip2?{id:uid(),type:qTipo,amount:v-cur,hours:0,rate:0,mode:"monto",cat:"",note:"Desde Personal",date:hoyK(),dir:1}:{id:uid(),type:"gasto",amount:v-cur,hours:0,rate:0,mode:"",cat:qTipo,note:"",date:hoyK(),dir:1});
