@@ -940,7 +940,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
 </div>
 <div class="mapp" id="mapp" hidden role="region" aria-label="Ahorro">
  <div class="min">
-  <div class="mtop"><button class="rb" type="button" id="mVolver" aria-label="Volver">‹</button><div><small>AHORRO · COPEC PAY</small><b class="num" id="mTot"></b></div><span class="mpct num" id="mPct"></span></div>
+  <div class="mtop"><button class="rb" type="button" id="mVolver" aria-label="Volver">‹</button><div><small>AHORRO · COPEC PAY · CLP</small><b class="num" id="mTot"></b></div><span class="mpct num" id="mPct"></span></div>
   <div class="mgrid">
    <div><div class="mwrap"><canvas id="mCan" aria-label="Montaña de tu ahorro: toca una altura para ver ese momento"></canvas><div class="mtab" id="mTab"></div><div class="mlab" id="mLab"></div></div></div>
    <div class="mside">
@@ -1943,7 +1943,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
       var f0=ah.length?ah[0].date.slice(0,7):mk,fy=+f0.slice(0,4),fm=+f0.slice(5,7)-1;
       var hoy=at(mk),ant=at(pk),ini=at(f0),serie=[];
       for(var k=11;k>=0;k--){var d=new Date(y,m-k,1),kk=monthKey(d.getFullYear(),d.getMonth());serie.push({l:MC[d.getMonth()]+" "+String(d.getFullYear()).slice(2),tot:at(kk),ap:ah.reduce(function(a,e){return e.date.indexOf(kk)===0?a+e.amount*(e.dir||1):a},0)})}
-      return {ini:ini,iniL:MC[fm]+" "+fy,ant:ant,antL:MC[pm.getMonth()]+" "+pm.getFullYear(),hoy:hoy,hoyL:"hoy, "+t.getDate()+" "+MC[m],m1:hoy*1.06,m2:hoy*Math.pow(1.06,2),m3:hoy*Math.pow(1.06,3),serie:serie}
+      return {ini:ini,iniL:MC[fm]+" "+fy,ant:ant,antL:MC[pm.getMonth()]+" "+pm.getFullYear(),hoy:hoy,hoyL:"hoy, "+t.getDate()+" "+MC[m],m1:hoy*Math.pow(1.06,30/365),m2:hoy*Math.pow(1.06,182/365),m3:hoy*1.06,dia:hoy*(Math.pow(1.06,1/365)-1),serie:serie}
     }
     function rnd(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}}
     var G=function(u,v,cu,cv,wu,wv,h){return h*Math.exp(-(Math.pow((u-cu)/wu,2)+Math.pow((v-cv)/wv,2)))};
@@ -1984,17 +1984,18 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
       x.font="10px ui-monospace,Menlo,monospace";x.textBaseline="middle";
       ["ini","ant","hoy","m1","m2","m3"].forEach(function(k){var y=yDe(F[k]),on=k===Mx.sel,meta=k.charAt(0)==="m";
         x.strokeStyle=on?"rgba(255,255,255,.95)":"rgba(255,255,255,"+(meta?.2:.15)+")";x.setLineDash(meta?[3,5]:[1,4]);x.beginPath();x.moveTo(0,y+.5);x.lineTo(W,y+.5);x.stroke();x.setLineDash([]);
-        x.fillStyle="#000";var tx=(meta?"META "+k.charAt(1)+"  ":"")+money2(N[k]);x.fillRect(4,y-15,x.measureText(tx).width+6,12);
+        x.fillStyle="#000";var tx=(meta?{m1:"30 DÍAS",m2:"6 MESES",m3:"1 AÑO"}[k]+"  ":"")+money2(N[k]);x.fillRect(4,y-15,x.measureText(tx).width+6,12);
         x.fillStyle=on?"#fff":"rgba(255,255,255,.55)";x.fillText(tx,7,y-9)});
       Mx.raf=Mx.manual?0:requestAnimationFrame(dibuja)}
-    var NOM={ini:"INICIO",ant:"MES ANTERIOR",hoy:"ESTADO ACTUAL",m1:"META 1 · +6 %",m2:"META 2 · +12,4 %",m3:"META 3 · +19,1 %"};
+    var NOM={ini:"INICIO",ant:"MES ANTERIOR",hoy:"ESTADO ACTUAL",m1:"EN 30 DÍAS",m2:"EN 6 MESES",m3:"EN 1 AÑO · +6 %"},DIAS={m1:30,m2:182,m3:365};
+    function usd(v){try{var r=TC&&(TC.clp_usd||(TC.usd_bob/TC.clp_bob));return r?"≈ US$ "+String(Math.round(v/r)).replace(/\B(?=(\d{3})+(?!\d))/g,"."):"—"}catch(e){return"—"}}
     function info(){var N=Mx.niv,k=Mx.sel,h="",dif=N.hoy-N.ant;
       $("mLab").innerHTML="<b>"+NOM[k]+"</b> "+money2(N[k]);$("mLab").style.top=yDe(F[k])+"px";
       document.querySelectorAll("#mChips [data-m]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.m===k)});
       if(k==="ini")h='<span class="k">INICIO · '+N.iniL.toUpperCase()+'</span><span class="v num">'+money2(N.ini)+'</span><div class="r"><span>Desde entonces</span><span class="num">+'+money2(N.hoy-N.ini)+'</span></div><p>La base de la montaña: los pocos puntos de abajo son tu primer mes guardando en Copec Pay.</p>';
       else if(k==="ant")h='<span class="k">MES ANTERIOR · '+N.antL.toUpperCase()+'</span><span class="v num">'+money2(N.ant)+'</span><div class="r"><span>Crecimiento desde el inicio</span><span class="num">'+(N.ini?"+"+pc((N.ant-N.ini)/N.ini*100):"—")+'</span></div><p>Más puntos: todo lo que llevabas guardado al cerrar el mes pasado.</p>';
-      else if(k==="hoy")h='<span class="k">ESTADO ACTUAL · '+N.hoyL.toUpperCase()+'</span><span class="v num">'+money2(N.hoy)+'</span><div class="r"><span>Este mes</span><span class="num">'+(dif>=0?"+":"")+money2(dif)+'</span></div><div class="r"><span>vs mes anterior</span><span class="num">'+(N.ant?(dif>=0?"+":"")+pc(dif/N.ant*100):"—")+'</span></div><p>La subida blanca: donde estás hoy.</p>';
-      else{var n=+k.charAt(1),falta=N[k]-N.hoy;h='<span class="k">'+NOM[k]+'</span><span class="v num">'+money2(N[k])+'</span><div class="r"><span>Te faltan</span><span class="num">'+money2(falta)+'</span></div><div class="r"><span>Llevas</span><span class="num">'+pc(N.hoy/N[k]*100)+'</span></div><p>La sombra de arriba: tus metas esperadas. Cada meta es 6 % más que la anterior, partiendo de lo que tienes hoy.</p>'}
+      else if(k==="hoy")h='<span class="k">ESTADO ACTUAL · '+N.hoyL.toUpperCase()+'</span><span class="v num">'+money2(N.hoy)+'</span><div class="r"><span>Este mes</span><span class="num">'+(dif>=0?"+":"")+money2(dif)+'</span></div><div class="r"><span>vs mes anterior</span><span class="num">'+(N.ant?(dif>=0?"+":"")+pc(dif/N.ant*100):"—")+'</span></div><div class="r"><span>Ganas por día (6 % al año)</span><span class="num">+'+money2(N.dia)+'</span></div><div class="r"><span>En dólares</span><span class="num">'+usd(N.hoy)+'</span></div><p>La subida blanca: donde estás hoy, en pesos chilenos.</p>';
+      else{var gan=N[k]-N.hoy;h='<span class="k">'+NOM[k]+'</span><span class="v num">'+money2(N[k])+' <small style="font-size:.8rem">CLP</small></span><div class="r"><span>Ganarías en '+DIAS[k]+' días</span><span class="num">+'+money2(gan)+'</span></div><div class="r"><span>Por día</span><span class="num">+'+money2(N.dia)+'</span></div><div class="r"><span>En dólares</span><span class="num">'+usd(N[k])+'</span></div><p>Lo estimado: tu ahorro de hoy creciendo al 6 % al año, sumando un poquito cada día. Si sigues guardando, sube más.</p>'}
       $("mInfo").innerHTML=h}
     function barras(){var c=$("mBar"),d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*d;c.height=h*d;var x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
       var S=Mx.niv.serie,mx=Math.max.apply(null,S.map(function(s){return Math.abs(s.ap)}).concat([1])),cw=w/S.length,R=rnd(3);
@@ -2005,7 +2006,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
     function selec(k){Mx.sel=k;info();if(Mx.manual)dibuja()}
     function abrir(){Mx.niv=niveles();if(!Mx.dots)Mx.dots=hacer();var N=Mx.niv;
       $("mTot").textContent=money2(N.hoy);$("mPct").textContent=(N.hoy>=N.ant?"+":"")+(N.ant?pc((N.hoy-N.ant)/N.ant*100):"0 %");
-      $("mChips").innerHTML=[["ini","Inicio"],["ant","Mes anterior"],["hoy","Hoy"],["m1","Meta 1"],["m2","Meta 2"],["m3","Meta 3"]].map(function(c){return'<button type="button" class="mchip'+(c[0].charAt(0)==="m"&&c[0]!=="m"?"":"")+(c[0].charAt(0)==="m"?" meta":"")+'" data-m="'+c[0]+'" aria-pressed="false">'+c[1]+'</button>'}).join("");
+      $("mChips").innerHTML=[["ini","Inicio"],["ant","Mes anterior"],["hoy","Hoy"],["m1","30 días"],["m2","6 meses"],["m3","1 año"]].map(function(c){return'<button type="button" class="mchip'+(c[0].charAt(0)==="m"&&c[0]!=="m"?"":"")+(c[0].charAt(0)==="m"?" meta":"")+'" data-m="'+c[0]+'" aria-pressed="false">'+c[1]+'</button>'}).join("");
       $("mTab").innerHTML=N.serie.map(function(s){return s.l.toUpperCase()+"  <b>"+money2(s.tot)+"</b>"}).join("<br>")+'<div style="border-top:1px solid #fff;margin-top:6px;padding-top:4px;font-size:1.6rem;color:#fff">'+$("mPct").textContent+'</div>';
       $("mapp").hidden=false;if(!$("mapp").classList.contains("enlinea"))$("mapp").scrollTop=0;tam();barras();Mx.sel="hoy";info();Mx.t0=Mx.manual?Mx.t:performance.now();cancelAnimationFrame(Mx.raf);dibuja()}
     $("mChips").addEventListener("click",function(ev){var b=ev.target.closest("[data-m]");if(b)selec(b.dataset.m)});
