@@ -985,7 +985,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
  <form class="qbox" id="qForm" autocomplete="off">
   <span class="k">ANOTAR</span><h2 id="qTit"></h2><small id="qSub"></small>
   <div class="qdir" id="qDir" hidden><button type="button" data-dir="1" aria-pressed="true">Depositar</button><button type="button" data-dir="-1" aria-pressed="false">Retirar</button></div>
-  <label class="qm"><span>$</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
+  <input type="hidden" id="qActual"><small id="qLbl" style="color:#8A8A93;font-size:.74rem"></small><label class="qm"><span>$</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
   <div class="qbt"><button type="button" id="qNo">Cancelar</button><button type="submit">Guardar</button></div>
  </form>
 </div>
@@ -1972,17 +1972,24 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     function hoyK(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
     var qTipo="";
     function anotarRapido(q){qTipo=q;var ah=q==="ahorro",d=new Date();
-      $("qTit").textContent=ah?"Ahorro":(NOMQ[q]||q);$("qSub").textContent=(ah?"Copec Pay":"Gasto")+" · hoy, "+d.getDate()+" de "+MESES[d.getMonth()].toLowerCase();
+      $("qTit").textContent=ah?"Ahorro":(NOMQ[q]||q);$("qSub").textContent=ah?"Copec Pay · hoy, "+d.getDate()+" de "+MESES[d.getMonth()].toLowerCase():"Gastos de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear();
       $("qDir").hidden=!ah;$("qDir").querySelectorAll("button").forEach(function(b,i){b.setAttribute("aria-pressed",i===0)});
-      $("qMonto").value="";$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus()},60)}
+      var mk=hoyK().slice(0,7),tot=ah?0:data.entries.reduce(function(a,e){return e.type==="gasto"&&e.cat===q&&e.date.indexOf(mk)===0?a+e.amount:a},0);
+      $("qActual").value=tot;$("qLbl").textContent=ah?"¿Cuánto?":"Total del mes · cámbialo o déjalo en 0";
+      $("qMonto").value=ah?"":String(tot).replace(/\B(?=(\d{3})+(?!\d))/g,".");$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus();try{$("qMonto").select()}catch(e){}},60)}
     function qCerrar(){$("qApp").hidden=true;$("qMonto").blur()}
     $("qDir").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("qDir").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})});
     $("qNo").addEventListener("click",qCerrar);
     $("qApp").addEventListener("click",function(ev){if(ev.target===$("qApp"))qCerrar()});
-    $("qForm").addEventListener("submit",function(ev){ev.preventDefault();var v=Math.round(parseFloat(String($("qMonto").value).replace(/\./g,"").replace(",",".")));if(!(v>0))return;
-      var ah=qTipo==="ahorro",dir=ah&&$("qDir").querySelector('[aria-pressed="true"]').dataset.dir==="-1"?-1:1;
-      data.entries.push({id:uid(),type:ah?"ahorro":"gasto",amount:v,hours:0,rate:0,mode:"",cat:ah?"":qTipo,note:"",date:hoyK(),dir:ah?dir:1});
-      save();try{render()}catch(e){}qCerrar();var t=$("qOk");t.textContent="✓ Anotado "+money(v)+" en "+$("qTit").textContent;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(function(){t.hidden=true},2200)});
+    $("qForm").addEventListener("submit",function(ev){ev.preventDefault();var raw=String($("qMonto").value).trim(),v=raw===""?0:Math.round(parseFloat(raw.replace(/\./g,"").replace(",",".")));if(!(v>=0))return;
+      var ah=qTipo==="ahorro",dir=ah&&$("qDir").querySelector('[aria-pressed="true"]').dataset.dir==="-1"?-1:1,msg;
+      if(ah){if(!(v>0))return;data.entries.push({id:uid(),type:"ahorro",amount:v,hours:0,rate:0,mode:"",cat:"",note:"",date:hoyK(),dir:dir});msg="✓ Anotado "+money(v)+" en Ahorro"}
+      else{var mk=hoyK().slice(0,7),mis=data.entries.filter(function(e){return e.type==="gasto"&&e.cat===qTipo&&e.date.indexOf(mk)===0}).sort(function(a,b){return a.date<b.date?1:-1}),cur=mis.reduce(function(a,e){return a+e.amount},0);
+        if(v===cur){qCerrar();return}
+        if(v>cur)data.entries.push({id:uid(),type:"gasto",amount:v-cur,hours:0,rate:0,mode:"",cat:qTipo,note:"",date:hoyK(),dir:1});
+        else{var sobra=cur-v,quitar={};mis.forEach(function(e){if(sobra<=0)return;if(e.amount<=sobra){sobra-=e.amount;quitar[e.id]=1}else{e.amount-=sobra;sobra=0;delete e.example}});data.entries=data.entries.filter(function(e){return!quitar[e.id]})}
+        msg="✓ "+$("qTit").textContent+" queda en "+money(v)}
+      save();try{render()}catch(e){}qCerrar();var t=$("qOk");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(function(){t.hidden=true},2200)});
     window.__refrescarPersonal=function(){if(!$("papp").hidden&&abierta&&!$("pDentro").hidden)vRender();if(window.__monteRefrescar)window.__monteRefrescar()};
     function pinta(){
       var c=abierta&&P.carpetas.find(function(x){return x.id===abierta});
