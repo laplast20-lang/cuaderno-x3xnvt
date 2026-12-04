@@ -2225,7 +2225,10 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   function conUsuario(u){usuario=u;pintaDentro();if(u){bienvenida(false);$("sApp").hidden=true}if(u){estado("sube","Conectando…");traer(true).then(escuchar)}else{estado("","Sincronizar");if(canal){sb.removeChannel(canal);canal=null}}}
   function iniciar(){var b=$("nubeBtn");b.hidden=false;
     if(!window.supabase||!window.supabase.createClient){estado("err","Sin conexión");return}
-    sb=window.supabase.createClient(URL_SB,LLAVE,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"cuaderno-sesion"}});
+    sb=window.supabase.createClient(URL_SB,LLAVE,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"cuaderno-sesion",flowType:"pkce",detectSessionInUrl:true}});
+    try{var qs=new URLSearchParams(location.search);var er=qs.get("error_description")||qs.get("error");
+      if(er){setTimeout(function(){bienvenida(false);pintaDentro();$("sApp").hidden=false;$("sApp").dataset.desde="bienvenida";msg("Google no dejó entrar: "+er.replace(/[<>&]/g,""),true)},300)}
+      if(qs.get("code")||er){setTimeout(function(){try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}},er?0:4000)}}catch(e){}
     sb.auth.getSession().then(function(r){var u=r.data&&r.data.session?r.data.session.user:null;conUsuario(u);if(!u&&localStorage.getItem(SIN)!=="1")bienvenida(true)});
     fetch(URL_SB+"/auth/v1/settings",{headers:{apikey:LLAVE}}).then(function(r){return r.json()}).then(function(j){if(j&&j.external&&j.external.google)$("lgGoogle").hidden=false}).catch(function(){});
     sb.auth.onAuthStateChange(function(ev,ses){if(ev==="SIGNED_IN"&&(!usuario||usuario.id!==ses.user.id))conUsuario(ses.user);if(ev==="SIGNED_OUT")conUsuario(null)});
