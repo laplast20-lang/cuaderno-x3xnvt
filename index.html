@@ -276,6 +276,36 @@ button.gr:active{background:var(--bg)}
 .box{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .box h2,.box h3{font-size:1.05rem}
 .rows{display:flex;flex-direction:column}
+.docslot{margin:6px 0 4px}
+.dup{width:100%;padding:14px;border:1.5px dashed rgba(255,255,255,.35);border-radius:14px;background:rgba(255,255,255,.04);color:var(--ink);font:600 .9rem "Poppins",system-ui,sans-serif;cursor:pointer}
+.dup small{display:block;font-weight:400;color:var(--soft);font-size:.74rem;margin-top:3px}
+.dcard{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.05)}
+.dthumb{width:64px;height:84px;flex:none;border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;padding:0}
+.dthumb img{width:100%;height:100%;object-fit:cover}
+.dthumb.pdf{background:#F3F3F5;color:#C0392B;font:800 .9rem "Poppins",system-ui,sans-serif;flex-direction:column;gap:2px}
+.dthumb.pdf i{font-style:normal;font-size:1.4rem}
+.dinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.dinfo b{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dinfo small{color:var(--soft);font-size:.72rem}
+.dbts{display:flex;gap:6px;flex-wrap:wrap}
+.dbts button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 .74rem "Poppins",system-ui,sans-serif;cursor:pointer}
+.dbts button.no{color:var(--out)}
+.dyear{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.dyear span{display:flex;align-items:center;gap:8px}
+.dmeses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dmes{position:relative;aspect-ratio:3/3.4;border-radius:12px;border:1.5px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.03);color:var(--soft);font:600 .74rem "Poppins",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;padding:0}
+.dmes.ok{border-style:solid;border-color:var(--in);color:#fff}
+.dmes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.dmes span{position:relative;z-index:1;text-shadow:0 1px 4px #000}
+.dmes em{position:relative;z-index:1;font-style:normal;font-size:1.1rem}
+.dmes .pdfm{position:relative;z-index:1;color:#FF8A8A;font-weight:800}
+.dvisor{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.94);display:flex;flex-direction:column}
+.dvisor[hidden]{display:none}
+.dvtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;color:#fff}
+.dvtop b{flex:1;font-size:.9rem}
+.dvcuerpo{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:0 10px 20px}
+.dvcuerpo img{max-width:100%;height:auto;border-radius:6px}
+.dvcuerpo iframe{width:100%;height:100%;border:0;background:#fff;border-radius:6px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row b{font-weight:600}
@@ -688,7 +718,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   .monthbar .mestit small{display:none}
   .monthbar .nav{width:40px;height:40px}
   .jump{margin-top:56px}
-  #v-calendario,#v-inversion,#v-respaldo{padding-top:58px}
+  #v-calendario,#v-inversion,#v-contrato,#v-respaldo{padding-top:58px}
   .bar div{display:flex;flex-direction:column;gap:6px;max-width:none}
   .bar button{flex-direction:row;justify-content:flex-start;gap:14px;font-size:.98rem;font-weight:500;padding:13px 16px;border-radius:14px;color:var(--ink)}
   .bar button b{font-size:1.1rem;width:22px;text-align:center}
@@ -883,7 +913,21 @@ html.bn .x{border-color:#3A3A40;color:#fff}
       </div>
       </div>
     </section>
-    <p class="note">Las fotos se guardan solo en este teléfono. Para tener otra copia, abre un comprobante y pulsa "Compartir foto".</p>
+  </main>
+
+  <!-- CONTRATO -->
+  <main class="view" id="v-contrato" hidden>
+    <section class="box docsec" aria-label="Contrato y aportes">
+      <div class="ghead"><h2>Contrato y aportes</h2><span class="chip2">Documentos</span></div>
+      <h3>Contrato</h3>
+      <div class="docslot" data-dk="contrato"></div>
+      <div class="dyear"><h3>Liquidaciones</h3><span><button type="button" class="mini" id="dAnioM" aria-label="Año anterior">‹</button><b class="num" id="dAnio"></b><button type="button" class="mini" id="dAnioP" aria-label="Año siguiente">›</button></span></div>
+      <p class="hint" style="margin-top:0">Tu liquidación de cada mes, con tus aportes de AFP y FONASA. Toca un mes para subirla o verla.</p>
+      <div class="dmeses" id="dMeses"></div>
+      <h3>Certificado de cotizaciones AFP</h3>
+      <p class="hint" style="margin-top:0">La hoja con todos tus aportes, desde el mes en que empezaste hasta el último. Súbela de nuevo cuando la actualices.</p>
+      <div class="docslot" data-dk="cert"></div>
+    </section>
   </main>
 
   <!-- RESPALDO -->
@@ -1025,9 +1069,13 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   </div>
  </div>
 </div>
+    <input type="file" id="docFile" accept="image/*,application/pdf,.pdf" style="display:none">
+    <div class="dvisor" id="dVisor" hidden role="dialog" aria-modal="true" aria-label="Documento"><div class="dvtop"><b id="dVisT"></b><button type="button" class="mini" id="dVisAbrir">Abrir aparte</button><button type="button" class="mini" id="dVisX">Cerrar</button></div><div class="dvcuerpo" id="dVisC"></div></div>
+
 <nav class="bar" aria-label="Secciones"><span class="brand"><i>✦</i>Mi Cuaderno</span><div>
   <button type="button" data-view="inicio"><b>⌂</b>Inicio</button>
   <button type="button" data-view="calendario"><b>▦</b>Calendario</button>
+  <button type="button" data-view="contrato"><b>✎</b>Contrato</button>
   <button type="button" data-view="respaldo"><b>⇩</b>Respaldo</button>
 </div></nav>
 
@@ -1378,12 +1426,13 @@ html.bn .x{border-color:#3A3A40;color:#fff}
         '<div class="row"><span>Propinas</span><b class="num tp">'+money(S.pr)+'</b></div>'+
         '<div class="row sub2"><span>Subtotal: salario</span><b class="num">'+money(S.in+S.ex+S.pr)+'</b></div>'+
         '<div class="row ad"><span>Adelantos <span class="note" style="color:inherit;opacity:.8">(se descuentan al pagar)</span></span><b class="num">'+money(adel)+'</b></div>'+
-        '<div class="row sub2"><span>Salario a cobrar</span><b class="num">'+money(neto)+'</b></div></div>';
+        '<div class="row sub2"><span>Salario a cobrar</span><b class="num">'+money(neto)+'</b></div></div>'+
+        '<h3>Hoja de liquidación</h3><div class="docslot" data-dk="liq" data-dm="'+mkey+'"></div>';
       return h2;
     }
     function gcDe(mkey){var o={};GCATS.forEach(function(c){o[c]=0});data.entries.forEach(function(e){if(e.type==="gasto"&&e.date.indexOf(mkey)===0)o[GCATS.indexOf(e.cat)>=0?e.cat:"Otros"]+=e.amount});return o}
     $("tituloA").textContent="Resumen de "+MESES[pm];var adA=adelantosDe(py,pm),adB=adelantosDe(y,m);$("bodyA").innerHTML=cuerpo(pS,gcDe(pk),pk,MESES[pm],adA);
-    $("tituloB").textContent="Resumen de "+MESES[m];$("bodyB").innerHTML=cuerpo(ms,gcDe(mk),mk,MESES[m],adB);
+    $("tituloB").textContent="Resumen de "+MESES[m];$("bodyB").innerHTML=cuerpo(ms,gcDe(mk),mk,MESES[m],adB);try{window.__docsRender&&window.__docsRender()}catch(e){}
     var cobradoA=!!(data.cierres&&data.cierres[pk]);
     $("chipA").className="chip2 "+(cobradoA?"ok":"warn");$("chipA").textContent=cobradoA?"Caja cerrada":"Sin marcar como pagado";
     $("selloA").hidden=!cobradoA;
@@ -1412,9 +1461,9 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   function show(v){
     if(v==="inversion"&&!document.body.classList.contains("invp"))v="inicio";
     vista=v;
-    ["inicio","calendario","inversion","respaldo"].forEach(function(n){$("v-"+n).hidden=n!==v});
+    ["inicio","calendario","inversion","contrato","respaldo"].forEach(function(n){$("v-"+n).hidden=n!==v});
     document.querySelectorAll(".bar button").forEach(function(b){if(b.dataset.view===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-    $("monthbar").hidden=v==="respaldo"||v==="inversion";if(v==="inversion"){invRender();if(!TC||!TC.leido||Date.now()-TC.leido>30*60*1000)tcActualizar()}
+    $("monthbar").hidden=v==="respaldo"||v==="inversion"||v==="contrato";if(v==="contrato")try{window.__docsRender()}catch(e){}if(v==="inversion"){invRender();if(!TC||!TC.leido||Date.now()-TC.leido>30*60*1000)tcActualizar()}
     try{history.replaceState(null,"","#"+v)}catch(e){}
   }
 
@@ -2142,10 +2191,43 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   $("entrar").addEventListener("click",function(){var pt=$("portada");pt.classList.add("fuera");document.body.classList.remove("splash");setTimeout(function(){pt.hidden=true},500);window.scrollTo(0,0)});
   tcStrip();setTimeout(function(){tcActualizar()},400);
   load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();
+  /* ---- Documentos: liquidaciones, contrato y certificado AFP ---- */
+  var docPend=null,docAnio=new Date().getFullYear();
+  function docsD(){if(!data.docs||typeof data.docs!=="object")data.docs={liq:{}};if(!data.docs.liq)data.docs.liq={};return data.docs}
+  function docDe(k,m){var d=docsD();return k==="liq"?d.liq[m]:d[k]}
+  function docNom(k,m){if(k==="liq"){var p=m.split("-");return "Liquidación de "+MESES[+p[1]-1]+" "+p[0]}return k==="contrato"?"Contrato":"Certificado de cotizaciones AFP"}
+  function docComprimir(file){return new Promise(function(res){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var max=2200,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){res(b||file)},"image/jpeg",0.86)};im.onerror=function(){URL.revokeObjectURL(u);res(file)};im.src=u})}
+  function docSlotHTML(k,m){var d=docDe(k,m);
+    if(!d)return '<button type="button" class="dup" data-dup="'+k+'" data-dm="'+(m||"")+'">＋ Subir foto o PDF<small>'+esc(docNom(k,m))+'</small></button>';
+    var th=d.tipo==="pdf"?'<button type="button" class="dthumb pdf" data-dver="'+k+'" data-dm="'+(m||"")+'"><i>📄</i>PDF</button>':'<button type="button" class="dthumb" data-dver="'+k+'" data-dm="'+(m||"")+'"><img data-foto="'+d.id+'" alt="'+esc(docNom(k,m))+'"></button>';
+    return '<div class="dcard">'+th+'<div class="dinfo"><b>'+esc(d.nombre||docNom(k,m))+'</b><small>Subido el '+fdate(d.fecha)+' '+d.fecha.slice(0,4)+(d.ej?' · ejemplo':'')+'</small><div class="dbts"><button type="button" data-dver="'+k+'" data-dm="'+(m||"")+'">Ver</button><button type="button" data-dup="'+k+'" data-dm="'+(m||"")+'">Cambiar</button><button type="button" class="no" data-ddel="'+k+'" data-dm="'+(m||"")+'">Quitar</button></div></div></div>'}
+  function docsRender(){try{
+    document.querySelectorAll(".docslot").forEach(function(el){el.innerHTML=docSlotHTML(el.dataset.dk,el.dataset.dm||"")});
+    $("dAnio").textContent=docAnio;var d=docsD();
+    $("dMeses").innerHTML=MESES.map(function(n,i){var mk=docAnio+"-"+String(i+1).padStart(2,"0"),x=d.liq[mk],N=n.charAt(0).toUpperCase()+n.slice(1,3);
+      if(!x)return '<button type="button" class="dmes" data-dup="liq" data-dm="'+mk+'"><em>＋</em><span>'+N+'</span></button>';
+      return '<button type="button" class="dmes ok" data-dver="liq" data-dm="'+mk+'">'+(x.tipo==="pdf"?'<span class="pdfm">PDF</span>':'<img data-foto="'+x.id+'" alt="">')+'<em>✓</em><span>'+N+'</span></button>'}).join("");
+    document.querySelectorAll(".docslot,#dMeses").forEach(function(el){cargarImgs(el)});
+  }catch(e){}}
+  window.__docsRender=docsRender;
+  function docVer(k,m){var d=docDe(k,m);if(!d)return;fotoGet(d.id).then(function(b){if(!b){alert("Este archivo se subió en otro aparato. Ábrelo desde ahí.");return}
+    var u=URL.createObjectURL(b);$("dVisT").textContent=d.nombre||docNom(k,m);$("dVisC").innerHTML=d.tipo==="pdf"?'<iframe title="PDF" src="'+u+'"></iframe>':'<img alt="" src="'+u+'">';$("dVisAbrir").onclick=function(){window.open(u,"_blank")};$("dVisor").hidden=false})}
+  document.addEventListener("click",function(ev){
+    var up=ev.target.closest("[data-dup]");if(up){docPend={k:up.dataset.dup,m:up.dataset.dm||""};$("docFile").value="";$("docFile").click();return}
+    var ve=ev.target.closest("[data-dver]");if(ve){docVer(ve.dataset.dver,ve.dataset.dm||"");return}
+    var de=ev.target.closest("[data-ddel]");if(de){var k=de.dataset.ddel,m=de.dataset.dm||"",d=docDe(k,m);if(!d)return;if(!confirm("¿Quitar "+docNom(k,m)+"? Se borra el archivo de este aparato."))return;fotoDel(d.id);if(k==="liq")delete docsD().liq[m];else delete docsD()[k];save();docsRender();return}
+  });
+  $("docFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f||!docPend)return;var P=docPend,pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+    (pdf?Promise.resolve(f):docComprimir(f)).then(function(b){var id="doc-"+uid(),viejo=docDe(P.k,P.m);return fotoPut(id,b).then(function(){if(viejo)fotoDel(viejo.id);
+      var reg={id:id,tipo:pdf?"pdf":"img",nombre:docNom(P.k,P.m),fecha:(function(){var t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")})()};if(P.k==="liq")docsD().liq[P.m]=reg;else docsD()[P.k]=reg;save();docsRender()})}).catch(function(){alert("No se pudo guardar el archivo.")})});
+  $("dVisX").addEventListener("click",function(){$("dVisor").hidden=true;$("dVisC").innerHTML=""});
+  $("dAnioM").addEventListener("click",function(){docAnio--;docsRender()});
+  $("dAnioP").addEventListener("click",function(){docAnio++;docsRender()});
+  docsRender();
   $("invVolverP").addEventListener("click",function(){document.body.classList.remove("invp");document.documentElement.classList.remove("bn");show("inicio");$("papp").hidden=false;try{window.__refrescarPersonal&&window.__refrescarPersonal()}catch(e){}});
   window.__cuadernoRecargar=function(){load();$("inicialInp").value=(data.pref&&data.pref.inicial)||"";render();try{if(!$("v-inversion").hidden)invRender()}catch(e){}try{window.__refrescarPersonal&&window.__refrescarPersonal()}catch(e){}};
-  var h=(location.hash||"").replace("#","");show(["inicio","calendario","respaldo"].indexOf(h)>=0?h:"inicio");
-  window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(["inicio","calendario","respaldo"].indexOf(h)>=0&&h!==vista)show(h)});
+  var h=(location.hash||"").replace("#","");show(["inicio","calendario","contrato","respaldo"].indexOf(h)>=0?h:"inicio");
+  window.addEventListener("hashchange",function(){var h=(location.hash||"").replace("#","");if(["inicio","calendario","contrato","respaldo"].indexOf(h)>=0&&h!==vista)show(h)});
 })();
 </script>
 
