@@ -596,6 +596,11 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
   .mtab b{color:#EDEDF0;font-weight:500}
   .mside{display:flex;flex-direction:column;gap:14px}
 }
+.oaho .cir.tri{width:64px;height:64px;color:#fff;cursor:pointer;box-shadow:0 0 22px rgba(255,255,255,.25);animation:triLat 2.4s ease-in-out infinite}
+@keyframes triLat{50%{box-shadow:0 0 34px rgba(255,255,255,.45)}}
+.mapp.enlinea{position:static;inset:auto;z-index:auto;overflow:visible;padding:0;margin-top:22px;background:#000;border:1px solid #26262B}
+.mapp.enlinea .min{padding:14px 16px 16px;max-width:none}
+.mapp.enlinea #mVolver{display:none}
 .scrim{z-index:45}
 .invpanel{margin-top:4px}
 .refv{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;font-size:.82rem}
@@ -922,7 +927,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
     <section class="oc a-fun"><div class="okpi"><div><b class="num" id="oFunK"></b><small id="oFunS"></small></div><div class="vs"><em id="oFunCh"></em>vs mes anterior</div></div><div class="ofun" id="oFun"></div></section>
     <section class="oc a-pie"><div class="okpi"><div><b class="num" id="oPieK"></b><small>A dónde va tu dinero este mes</small></div><div class="vs"><em id="oPieCh"></em>ahorro vs mes anterior</div></div><div class="opie" id="oPie"></div></section>
     <section class="oc a-lst"><div class="oh"><span>↯ Gastos de mayor a menor</span><span>este mes</span></div><div class="olst" id="oLst"></div></section>
-    <section class="oc a-aho" style="cursor:pointer" title="Ver la montaña de tu ahorro"><div class="oh"><span>◎ Ahorro</span><span>Ver montaña ›</span></div><div class="oaho"><span class="cir">🐷</span><b class="num" id="oAhT"></b><p id="oAhS"></p><button class="obtn" type="button" id="oAhB">＋ Anotar ahorro</button></div></section>
+    <section class="oc a-aho" style="cursor:pointer" title="Ver la montaña de tu ahorro"><div class="oh"><span>◎ Ahorro</span><span>Ver pirámide ▲</span></div><div class="oaho"><button type="button" class="cir tri" aria-label="Ver la pirámide de tu ahorro"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9 L17 18 H7 Z" fill="#fff" opacity=".85"/></svg></button><small style="color:#8A8A93;font-size:.72rem">Toca el triángulo para ver tu progreso</small><b class="num" id="oAhT"></b><p id="oAhS"></p><button class="obtn" type="button" id="oAhB">＋ Anotar ahorro</button></div></section>
     <section class="oc a-pct opct"><div class="oh"><span>◷ Porcentaje de ahorro</span><span>últimos 12 meses</span></div>
      <div class="okpi"><div><b class="big num" id="oPct"></b><span class="over" id="oVer"></span><small id="oPctS"></small></div><div class="vs"><b class="num" id="oProm" style="color:var(--ink);font-size:.9rem"></b>promedio / mes</div></div>
      <div class="ohm" id="oHm"></div>
@@ -1921,7 +1926,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
     $("pDentro").addEventListener("click",function(ev){if(!ev.target.closest("#oAhB")&&ev.target.closest(".a-aho")){window.__abrirMonte();return}if(ev.target.closest("#oAhB")){var t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);render();openDay(t.getDate(),"ahorro")}});
     $("pCrear").addEventListener("click",function(){var n=$("pNombre").value.trim();if(!n)return;P.carpetas.push({id:"c"+Date.now(),nombre:n,items:[]});sv();$("pNombre").value="";$("pNueva").hidden=true;pinta()});
     $("pVolver").addEventListener("click",function(){if(abierta){abierta=null;pinta();return}var pt=$("portada");pt.hidden=false;pt.classList.remove("fuera");document.body.classList.add("splash");$("papp").hidden=true});
-    function abrir(){var pt=$("portada");sv();abierta=P.carpetas[0].id;pinta();$("papp").hidden=false;$("papp").scrollTop=0;if(window.__abrirMonte)window.__abrirMonte();pt.classList.add("fuera");setTimeout(function(){pt.hidden=true},500)}
+    function abrir(){var pt=$("portada");sv();abierta=P.carpetas[0].id;$("papp").hidden=false;pinta();$("papp").scrollTop=0;pt.classList.add("fuera");setTimeout(function(){pt.hidden=true},500)}
     $("entrarPersonal").addEventListener("click",abrir);
     window.__abrirPersonal=abrir;window.__abrirCarpeta=function(){abierta=P.carpetas[0].id;pinta()};
   })();
@@ -1965,7 +1970,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
     function money2(v){return money(Math.round(v))}
     function grupo(k){return k==="m1"||k==="m2"||k==="m3"?"meta":k}
     function dibuja(){
-      var c=$("mCan");if(!c||$("mapp").hidden)return;var x=c.getContext("2d"),d=Mx.dpr,W=Mx.W,H=Mx.H,t=(Mx.manual?Mx.t:performance.now())-Mx.t0,N=Mx.niv;
+      var c=$("mCan");if(!c||$("mapp").hidden||c.offsetParent===null){Mx.raf=0;return}if(!Mx.W||Mx.W!==c.clientWidth){tam();barras();info()}var x=c.getContext("2d"),d=Mx.dpr,W=Mx.W,H=Mx.H,t=(Mx.manual?Mx.t:performance.now())-Mx.t0,N=Mx.niv;
       x.setTransform(d,0,0,d,0,0);x.globalCompositeOperation="source-over";x.fillStyle="#000";x.fillRect(0,0,W,H);
       x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=1;for(var gx=0;gx<=12;gx++){x.beginPath();x.moveTo(W*gx/12+.5,0);x.lineTo(W*gx/12+.5,H);x.stroke()}
       var sg=grupo(Mx.sel),grow=Math.max(0,Math.min(1,t/2600)),eg=1-Math.pow(1-grow,3),gm=Math.max(0,Math.min(1,(t-2000)/1600));
@@ -2002,7 +2007,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
       $("mTot").textContent=money2(N.hoy);$("mPct").textContent=(N.hoy>=N.ant?"+":"")+(N.ant?pc((N.hoy-N.ant)/N.ant*100):"0 %");
       $("mChips").innerHTML=[["ini","Inicio"],["ant","Mes anterior"],["hoy","Hoy"],["m1","Meta 1"],["m2","Meta 2"],["m3","Meta 3"]].map(function(c){return'<button type="button" class="mchip'+(c[0].charAt(0)==="m"&&c[0]!=="m"?"":"")+(c[0].charAt(0)==="m"?" meta":"")+'" data-m="'+c[0]+'" aria-pressed="false">'+c[1]+'</button>'}).join("");
       $("mTab").innerHTML=N.serie.map(function(s){return s.l.toUpperCase()+"  <b>"+money2(s.tot)+"</b>"}).join("<br>")+'<div style="border-top:1px solid #fff;margin-top:6px;padding-top:4px;font-size:1.6rem;color:#fff">'+$("mPct").textContent+'</div>';
-      $("mapp").hidden=false;$("mapp").scrollTop=0;tam();barras();Mx.sel="hoy";info();Mx.t0=Mx.manual?Mx.t:performance.now();cancelAnimationFrame(Mx.raf);dibuja()}
+      $("mapp").hidden=false;if(!$("mapp").classList.contains("enlinea"))$("mapp").scrollTop=0;tam();barras();Mx.sel="hoy";info();Mx.t0=Mx.manual?Mx.t:performance.now();cancelAnimationFrame(Mx.raf);dibuja()}
     $("mChips").addEventListener("click",function(ev){var b=ev.target.closest("[data-m]");if(b)selec(b.dataset.m)});
     $("mCan").addEventListener("click",function(ev){var r=$("mCan").getBoundingClientRect(),y=ev.clientY-r.top,best="hoy",bd=1e9;["ini","ant","hoy","m1","m2","m3"].forEach(function(k){var dd=Math.abs(yDe(F[k])-y);if(dd<bd){bd=dd;best=k}});selec(best)});
     $("mVolver").addEventListener("click",function(){$("mapp").hidden=true;cancelAnimationFrame(Mx.raf)});
