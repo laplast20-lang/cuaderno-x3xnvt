@@ -598,6 +598,18 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
 }
 .oaho .cir.tri{width:64px;height:64px;color:#fff;cursor:pointer;box-shadow:0 0 22px rgba(255,255,255,.25);animation:triLat 2.4s ease-in-out infinite}
 @keyframes triLat{50%{box-shadow:0 0 34px rgba(255,255,255,.45)}}
+/* Personal: formularios en blanco y negro */
+html.bn{--accent:#FFFFFF;--on-accent:#000000;--sheet:#0B0B0D;--line:rgba(255,255,255,.22);--soft:#9A9AA2;--ink:#F2F2F4}
+html.bn .scrim{background:rgba(0,0,0,.72)}
+html.bn .sheet{background:#0B0B0D;border:1px solid #2A2A2E;border-bottom:0}
+html.bn .btn.primary{background:#FFFFFF;color:#000;border-color:#FFFFFF;box-shadow:none}
+html.bn .btn{border-color:#3A3A40}
+html.bn .tab{border-color:#3A3A40;color:#C9C9D0}
+html.bn .tab[aria-pressed="true"]{background:#FFFFFF;color:#000;border-color:#FFFFFF}
+html.bn .form input,html.bn .form select{background:#000;border-color:#3A3A40;color:#F2F2F4}
+html.bn .form input:focus,html.bn .form select:focus{border-color:#FFFFFF;outline:none}
+html.bn .prev{background:#16161A;color:#F2F2F4}
+html.bn .x{border-color:#3A3A40;color:#fff}
 .mapp.enlinea{position:static;inset:auto;z-index:auto;overflow:visible;padding:0;margin-top:22px;background:#000;border:1px solid #26262B}
 .mapp.enlinea .min{padding:14px 16px 16px;max-width:none}
 .mapp.enlinea #mVolver{display:none}
@@ -1352,7 +1364,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
   }
 
   function setTitle(){var p=sel.split("-").map(Number),dt=new Date(p[0],p[1]-1,p[2]);$("sheetTitle").textContent=DIAS[dt.getDay()]+" "+p[2]+" de "+MESES[p[1]-1]}
-  function openDay(d,t){
+  function openDay(d,t){try{document.documentElement.classList.toggle("bn",!$("papp").hidden||!$("mapp").hidden)}catch(e){}
     sel=iso(view.getFullYear(),view.getMonth(),d);editId=null;setTitle();
     setTipo(t||"gasto");resetForm();renderEntries();$("scrim").hidden=false;
     setTimeout(function(){$("fMonto").focus()},50);
