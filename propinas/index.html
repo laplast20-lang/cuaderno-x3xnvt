@@ -108,6 +108,7 @@ td .nota{display:block;margin-top:1px}
   <section class="card" aria-label="Asistencia">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Asistencia del mes</h2><label for="mesA" style="flex-direction:row;align-items:center;gap:8px">Mes<input id="mesA" type="month" value="2026-12" style="width:auto"></label></div>
     <p class="nota">Toca un día para cambiarlo: <b class="ok">✓ vino</b> → <b>· libre</b> → <b>V vacaciones</b> → <b>L licencia</b> → <b class="bad">F falta</b>. La propina se reparte solo por los días trabajados.</p>
+    <button class="btn pri" type="button" id="todosV">✓ Todos vinieron</button>
     <div class="tbl"><table class="asis" id="asis"></table></div>
     <div class="tbl"><table>
       <thead><tr><th>Garzón</th><th class="r">✓ Vino</th><th class="r">V</th><th class="r">L</th><th class="r">F</th><th class="r">Puntos</th></tr></thead>
@@ -258,6 +259,7 @@ td .nota{display:block;margin-top:1px}
   $("mas").addEventListener("click",function(){gz.push({n:"Garzón "+gz.length,p:100,a:asisBase()});filas();filasAsis();calc()});
   $("asis").addEventListener("click",function(e){var b=e.target.closest("[data-gi]");if(!b)return;var g=gz[+b.dataset.gi],k=+b.dataset.d-1,s=CICLO[(CICLO.indexOf(g.a[k])+1)%CICLO.length];g.a[k]=s;b.className="dia s-"+s;b.textContent=SIM[s];calc()});
   $("mesA").addEventListener("change",function(){filasAsis();calc()});
+  $("todosV").addEventListener("click",function(){gz.forEach(function(g){for(var d=0;d<31;d++)g.a[d]="v"});filasAsis();calc()});
   $("tot").addEventListener("input",calc);$("coc").addEventListener("input",calc);
   $("copiar").addEventListener("click",function(){var t=$("acta").textContent;function sel(){var r=document.createRange();r.selectNodeContents($("acta"));var s=getSelection();s.removeAllRanges();s.addRange(r);$("copiado").textContent="Selecciona y copia el texto marcado."}
     try{navigator.clipboard.writeText(t).then(function(){$("copiado").textContent="Acta copiada."},sel)}catch(e){sel()}});
