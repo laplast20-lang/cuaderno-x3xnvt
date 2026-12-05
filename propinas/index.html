@@ -84,7 +84,7 @@ td .nota{display:block;margin-top:1px}
 
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:8px">
-    <span class="k">Restaurante · propinas del mes · CLP</span>
+    <span class="k">Restaurante · propinas del mes · pesos chilenos (CLP)</span>
     <h1>Reparto de Propinas</h1>
     <p class="lead">Escribe el total de propinas y el nivel de cada garzón. La página compara cómo se está pagando hoy con un reparto justo por puntos, y te dice cuánta plata queda sin repartir. Los números de abajo son el ejemplo que contaste.</p>
   </header>
@@ -92,7 +92,7 @@ td .nota{display:block;margin-top:1px}
   <section class="card" aria-label="Datos">
     <h2>Datos del mes</h2>
     <div class="top">
-      <label for="tot">Total de propinas del mes<input id="tot" inputmode="numeric" value="3.000.000"></label>
+      <label for="tot">Total de propinas del mes (CLP)<input id="tot" inputmode="numeric" value="3.000.000"></label>
       <label for="coc">Parte de la cocina (%)<input id="coc" inputmode="decimal" value="20"></label>
     </div>
     <div class="tbl">
@@ -167,7 +167,7 @@ td .nota{display:block;margin-top:1px}
     <p><b>No está bien que el jefe de garzones se quede con esa plata, y tampoco corresponde mandarla a la cocina.</b> La cocina ya recibió su 20 % antes de repartir. Lo que queda es de los garzones, y si alguien gana menos por nivel, esa diferencia tiene que volver al pozo y repartirse entre todos según sus puntos.</p>
     <ul>
       <li>El error está en la cuenta: pagar "50 % de una parte igual" deja plata afuera. Un sistema de niveles siempre tiene que repartir el pozo completo, como en la tarjeta verde.</li>
-      <li>Con los números del ejemplo, el jefe se queda con $ 900.000 al mes que son de los otros tres. Incluso con niveles 100/50/50/50, a él le tocaría $ 960.000 (más que hoy) y a cada uno $ 480.000 (no $ 300.000).</li>
+      <li>Con los números del ejemplo, el jefe se queda con CLP 900.000 al mes que son de los otros tres. Incluso con niveles 100/50/50/50, a él le tocaría CLP 960.000 (más que hoy) y a cada uno CLP 480.000 (no CLP 300.000).</li>
       <li>En Chile la ley dice que las propinas son de los trabajadores que atienden, el reparto lo acuerdan ellos por escrito y el empleador manda una copia a la Dirección del Trabajo. Un jefe de garzones no puede decidir solo ni quedarse con la diferencia.</li>
     </ul>
   </section>
@@ -206,7 +206,7 @@ td .nota{display:block;margin-top:1px}
   var $=function(id){return document.getElementById(id)};
   var gz=[{n:"Jefe de garzones",p:100},{n:"Garzón 1",p:50},{n:"Garzón 2",p:50},{n:"Garzón 3",p:50}];
   function num(v){var x=parseFloat(String(v).replace(/\./g,"").replace(",","."));return isFinite(x)?x:0}
-  function money(v){var r=Math.round(v),s=String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g,".");return(r<0?"− $ ":"$ ")+s}
+  function money(v){var r=Math.round(v),s=String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g,".");return(r<0?"−\u00a0CLP\u00a0":"CLP\u00a0")+s}
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   /* asistencia: v=vino, l=libre, V=vacaciones, L=licencia, F=falta */
   var CICLO=["v","l","V","L","F"],SIM={v:"✓",l:"·",V:"V",L:"L",F:"F"};
