@@ -2310,7 +2310,7 @@ body:has(#portada[hidden]) .nube{display:none}
   var URL_SB="https://kpeczgicysdyfdvlbdpv.supabase.co",LLAVE="sb_publishable_mMQdhRi11LE_LO-ppdemhw_t7m2YPQU";
   var CLAVES=["mi-cuaderno-v2","mi-cuaderno-notas-v1","mi-cuaderno-personal-v1","cuaderno-tasa"],META="cuaderno-sync";
   var $=function(i){return document.getElementById(i)};
-  var sb=null,usuario=null,canal=null,aplicando=false,tSubir=null,pendiente=null;
+  var sb=null,usuario=null,canal=null,aplicando=false,tSubir=null,pendiente=null,listo=false;
   var meta={t:0,dev:""};try{var m=JSON.parse(localStorage.getItem(META));if(m)meta=m}catch(e){}
   if(!meta.dev){meta.dev="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);guardaMeta()}
   function guardaMeta(){try{Storage.prototype.__set.call(localStorage,META,JSON.stringify(meta))}catch(e){try{localStorage.setItem(META,JSON.stringify(meta))}catch(_){}}}
@@ -2320,7 +2320,7 @@ body:has(#portada[hidden]) .nube{display:none}
   var setOrig=Storage.prototype.setItem;Storage.prototype.__set=setOrig;
   Storage.prototype.setItem=function(k,v){setOrig.call(this,k,v);if(this===localStorage&&!aplicando&&CLAVES.indexOf(k)>=0){meta.t=Date.now();guardaMeta();programar()}};
   function paquete(){var d={};CLAVES.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)d[k]=v});return d}
-  function programar(){if(!usuario)return;estado("sube","Guardando…");clearTimeout(tSubir);tSubir=setTimeout(subir,600)}
+  function programar(){if(!usuario||!listo)return;estado("sube","Guardando…");clearTimeout(tSubir);tSubir=setTimeout(subir,600)}
   function subir(){if(!usuario||!sb)return Promise.resolve();var t=meta.t||Date.now();
     return sb.from("cuaderno").upsert({user_id:usuario.id,datos:paquete(),actualizado:t,dispositivo:meta.dev}).then(function(r){
       if(r.error){estado("err","Sin conexión");return}meta.rt=t;guardaMeta();estado("ok","Sincronizado")})}
@@ -2337,11 +2337,14 @@ body:has(#portada[hidden]) .nube{display:none}
     return sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){
       if(r.error){estado("err","Sin conexión");return}
       var f=r.data,loc=paquete();
-      if(!f){return subir()}
+      if(!f){listo=true;return subir()}
+      // Un aparato vacío que recién se conecta nunca reemplaza lo que hay en la nube
+      if(!meta.rt&&cuantos(loc)===0&&cuantos(f.datos)>0){listo=true;aplicar(f);return}
       if(primera&&!meta.rt&&cuantos(loc)>0&&JSON.stringify(f.datos)!==JSON.stringify(loc)){
         $("sFuera").hidden=true;$("sDentro").hidden=true;$("sElige").hidden=false;$("sApp").hidden=false;
         $("sEligeTxt").textContent="En la nube hay "+cuantos(f.datos)+" anotaciones (guardadas el "+new Date(f.actualizado).toLocaleString("es-CL")+"). En este aparato hay "+cuantos(loc)+". ¿Cuáles quieres conservar? Los otros se reemplazan (queda una copia de respaldo en este aparato).";
         estado("sube","Elige qué datos usar");return}
+      listo=true;
       if(f.actualizado>(meta.t||0))aplicar(f);else if((meta.t||0)>f.actualizado)return subir();else estado("ok","Sincronizado")})}
   function escuchar(){if(canal)sb.removeChannel(canal);
     canal=sb.channel("cuaderno-"+usuario.id).on("postgres_changes",{event:"*",schema:"public",table:"cuaderno",filter:"user_id=eq."+usuario.id},function(p){var f=p.new;if(f&&f.dispositivo!==meta.dev&&f.actualizado>(meta.t||0))aplicar(f)}).subscribe()}
@@ -2349,7 +2352,7 @@ body:has(#portada[hidden]) .nube{display:none}
     if(on)$("sQuien").innerHTML="Conectado como <b>"+usuario.email.replace(/[<>&]/g,"")+"</b>. Lo que anotes aquí aparece al instante en tus otros aparatos.";}
   var SIN="cuaderno-sin-cuenta";
   function bienvenida(ver){$("loginApp").hidden=!ver}
-  function conUsuario(u){usuario=u;pintaDentro();if(u){bienvenida(false);$("sApp").hidden=true}if(u){estado("sube","Conectando…");traer(true).then(escuchar)}else{estado("","Sincronizar");if(canal){sb.removeChannel(canal);canal=null}}}
+  function conUsuario(u){usuario=u;listo=false;pintaDentro();if(u){bienvenida(false);$("sApp").hidden=true}if(u){estado("sube","Conectando…");traer(true).then(escuchar)}else{estado("","Sincronizar");if(canal){sb.removeChannel(canal);canal=null}}}
   function iniciar(){var b=$("nubeBtn");b.hidden=false;
     if(!window.supabase||!window.supabase.createClient){estado("err","Sin conexión");return}
     sb=window.supabase.createClient(URL_SB,LLAVE,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"cuaderno-sesion",flowType:"pkce",detectSessionInUrl:true}});
@@ -2380,8 +2383,8 @@ body:has(#portada[hidden]) .nube{display:none}
       else msg("Te mandamos un correo. Toca el enlace para confirmar y luego vuelve aquí y toca Entrar.")})});
   $("sAhora").addEventListener("click",function(){msg("Sincronizando…");traer(false).then(function(){msg("Todo al día ✓")})});
   $("sSalir").addEventListener("click",function(){sb.auth.signOut().then(function(){msg("Saliste. Tus datos siguen en este aparato.");pintaDentro()})});
-  $("sUsarNube").addEventListener("click",function(){sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){if(r.data){aplicar(r.data);meta.rt=r.data.actualizado;guardaMeta()}$("sElige").hidden=true;pintaDentro();msg("Listo: usando los datos de la nube.")})});
-  $("sUsarAqui").addEventListener("click",function(){meta.t=Date.now();guardaMeta();subir().then(function(){$("sElige").hidden=true;pintaDentro();msg("Listo: la nube ahora tiene los datos de este aparato.")})});
+  $("sUsarNube").addEventListener("click",function(){sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){if(r.data){listo=true;aplicar(r.data);meta.rt=r.data.actualizado;guardaMeta()}$("sElige").hidden=true;pintaDentro();msg("Listo: usando los datos de la nube.")})});
+  $("sUsarAqui").addEventListener("click",function(){listo=true;meta.t=Date.now();guardaMeta();subir().then(function(){$("sElige").hidden=true;pintaDentro();msg("Listo: la nube ahora tiene los datos de este aparato.")})});
   iniciar();
 })();
 </script>
