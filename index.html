@@ -2324,6 +2324,24 @@ body:has(#portada[hidden]) .nube{display:none}
   function subir(){if(!usuario||!sb)return Promise.resolve();var t=meta.t||Date.now();
     return sb.from("cuaderno").upsert({user_id:usuario.id,datos:paquete(),actualizado:t,dispositivo:meta.dev}).then(function(r){
       if(r.error){estado("err","Sin conexión");return}meta.rt=t;guardaMeta();estado("ok","Sincronizado")})}
+  // Une dos copias: listas por id (sin repetir), y lo que falte en una se toma de la otra
+  function unir(a,b){
+    if(a===undefined||a===null||a==="")return b===undefined?a:b;
+    if(b===undefined||b===null||b==="")return a;
+    if(Array.isArray(a)&&Array.isArray(b)){var out=a.slice();b.forEach(function(y){var i=-1;out.some(function(x,n){var si=x&&y&&x.id!==undefined?x.id===y.id:JSON.stringify(x)===JSON.stringify(y);if(si)i=n;return si});if(i<0)out.push(y);else out[i]=unir(out[i],y)});return out}
+    if(typeof a==="object"&&typeof b==="object"){var o={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){o[k]=unir(a[k],b[k])});return o}
+    if(a===0)return b;
+    return a}
+  function juntar(nube,local){var d={};CLAVES.forEach(function(k){var n=nube[k],l=local[k];if(n===undefined&&l===undefined)return;
+      if(n===undefined){d[k]=l;return}if(l===undefined||l===n){d[k]=n;return}
+      try{var x=JSON.parse(n),y=JSON.parse(l);if(y&&y.entries)y.entries=y.entries.filter(function(e){return!e.example});
+        if(x&&typeof x.notas==="string"&&y&&y.notas&&x.notas&&x.notas.indexOf(y.notas)<0)x.notas=x.notas+"\n"+y.notas;
+        d[k]=JSON.stringify(unir(x,y))}catch(e){d[k]=n}});return d}
+  // Si en este aparato entra otra persona, lo del anterior se aparta y no se mezcla
+  function cambioDePersona(u){if(meta.u&&meta.u!==u.id){
+      try{setOrig.call(localStorage,"cuaderno-respaldo-usuario-"+meta.u,JSON.stringify({t:Date.now(),datos:paquete()}))}catch(e){return false}
+      CLAVES.forEach(function(k){localStorage.removeItem(k)});meta={t:0,dev:meta.dev,u:u.id};guardaMeta();location.reload();return true}
+    meta.u=u.id;guardaMeta();return false}
   function cuantos(d){try{return JSON.parse(d["mi-cuaderno-v2"]).entries.length}catch(e){return 0}}
   function aplicar(fila){var d=fila.datos||{},antes=paquete(),cambioOtros=false;
     try{setOrig.call(localStorage,"cuaderno-respaldo-antes-sync",JSON.stringify({t:Date.now(),datos:antes}))}catch(e){}
@@ -2338,12 +2356,9 @@ body:has(#portada[hidden]) .nube{display:none}
       if(r.error){estado("err","Sin conexión");return}
       var f=r.data,loc=paquete();
       if(!f){listo=true;return subir()}
-      // Un aparato vacío que recién se conecta nunca reemplaza lo que hay en la nube
-      if(!meta.rt&&cuantos(loc)===0&&cuantos(f.datos)>0){listo=true;aplicar(f);return}
-      if(primera&&!meta.rt&&cuantos(loc)>0&&JSON.stringify(f.datos)!==JSON.stringify(loc)){
-        $("sFuera").hidden=true;$("sDentro").hidden=true;$("sElige").hidden=false;$("sApp").hidden=false;
-        $("sEligeTxt").textContent="En la nube hay "+cuantos(f.datos)+" anotaciones (guardadas el "+new Date(f.actualizado).toLocaleString("es-CL")+"). En este aparato hay "+cuantos(loc)+". ¿Cuáles quieres conservar? Los otros se reemplazan (queda una copia de respaldo en este aparato).";
-        estado("sube","Elige qué datos usar");return}
+      // Primera conexión de este aparato: se juntan los datos, no se reemplaza nada
+      if(!meta.rt){var t=Date.now(),junto=juntar(f.datos||{},loc),fila={user_id:usuario.id,datos:junto,actualizado:t,dispositivo:meta.dev};
+        return sb.from("cuaderno").upsert(fila).then(function(x){if(x.error){estado("err","Sin conexión");return}listo=true;aplicar(fila)})}
       listo=true;
       if(f.actualizado>(meta.t||0))aplicar(f);else if((meta.t||0)>f.actualizado)return subir();else estado("ok","Sincronizado")})}
   function escuchar(){if(canal)sb.removeChannel(canal);
@@ -2352,7 +2367,7 @@ body:has(#portada[hidden]) .nube{display:none}
     if(on)$("sQuien").innerHTML="Conectado como <b>"+usuario.email.replace(/[<>&]/g,"")+"</b>. Lo que anotes aquí aparece al instante en tus otros aparatos.";}
   var SIN="cuaderno-sin-cuenta";
   function bienvenida(ver){$("loginApp").hidden=!ver}
-  function conUsuario(u){usuario=u;listo=false;pintaDentro();if(u){bienvenida(false);$("sApp").hidden=true}if(u){estado("sube","Conectando…");traer(true).then(escuchar)}else{estado("","Sincronizar");if(canal){sb.removeChannel(canal);canal=null}}}
+  function conUsuario(u){if(u&&cambioDePersona(u))return;usuario=u;listo=false;pintaDentro();if(u){bienvenida(false);$("sApp").hidden=true}if(u){estado("sube","Conectando…");traer(true).then(escuchar)}else{estado("","Sincronizar");if(canal){sb.removeChannel(canal);canal=null}}}
   function iniciar(){var b=$("nubeBtn");b.hidden=false;
     if(!window.supabase||!window.supabase.createClient){estado("err","Sin conexión");return}
     sb=window.supabase.createClient(URL_SB,LLAVE,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"cuaderno-sesion",flowType:"pkce",detectSessionInUrl:true}});
