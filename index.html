@@ -578,7 +578,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
 .opct b.big{font-family:var(--font-display);font-size:1.6rem;font-weight:500}
 .over{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700;margin-left:6px;vertical-align:middle}
 .ohm{display:grid;grid-template-columns:34px repeat(12,minmax(0,1fr));gap:3px;align-items:center;font-size:.6rem;color:var(--os)}
-.ohm i{display:block;height:16px;border-radius:2px}
+.ohm i{display:block;height:22px;border-radius:2px;font-style:normal;font-size:.55rem;line-height:22px;text-align:center;color:#fff;overflow:hidden}.ohm i.sel{outline:1px solid #fff}
 .oesc{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#F87171,#FBBF24 30%,#A3E635 55%,#34D399);margin-top:4px}
 .oesc em{position:absolute;top:-5px;width:4px;height:16px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #0D0D10;transform:translateX(-2px)}
 .oescl{display:flex;justify-content:space-between;font-size:.62rem;color:var(--os)}
@@ -1044,7 +1044,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     <section class="oc a-pie"><div class="okpi"><div><b class="num" id="oPieK"></b><small>A dónde va tu dinero este mes</small></div><div class="vs"><em id="oPieCh"></em>ahorro vs mes anterior</div></div><div class="opie" id="oPie"></div></section>
     <section class="oc a-lst"><div class="oh"><span>↯ Gastos de mayor a menor</span><span>este mes</span></div><div class="olst" id="oLst"></div></section>
     <section class="oc a-aho" style="cursor:pointer" title="Ver la montaña de tu ahorro"><div class="oh"><span>◎ Ahorro</span><span>Ver pirámide ▲</span></div><div class="oaho"><button type="button" class="cir tri" aria-label="Ver la pirámide de tu ahorro"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9 L17 18 H7 Z" fill="#fff" opacity=".85"/></svg></button><small style="color:#8A8A93;font-size:.72rem">Toca el triángulo para ver tu progreso</small><b class="num" id="oAhT"></b><p id="oAhS"></p><button class="obtn" type="button" id="oAhB" data-q="ahorro">＋ Anotar ahorro</button></div></section>
-    <section class="oc a-pct opct"><div class="oh"><span>◷ Porcentaje de ahorro</span><span>últimos 12 meses</span></div>
+    <section class="oc a-pct opct"><div class="oh"><span>◷ Porcentaje de ahorro</span><span id="oAnio"></span></div>
      <div class="okpi"><div><b class="big num" id="oPct"></b><span class="over" id="oVer"></span><small id="oPctS"></small></div><div class="vs"><b class="num" id="oProm" style="color:var(--ink);font-size:.9rem"></b>promedio / mes</div></div>
      <div class="ohm" id="oHm"></div>
      <div><div class="oesc"><em id="oMk"></em></div><div class="oescl"><span>Poco</span><span>Regular</span><span>Bien</span><span>Muy bien</span></div></div>
@@ -2057,15 +2057,16 @@ html.bn .x{border-color:#3A3A40;color:#fff}
       var tot=data.entries.reduce(function(a,e){return e.type==="ahorro"&&e.date.slice(0,7)<=mk?a+e.amount*(e.dir||1):a},0);
       $("oAhT").textContent=money(tot);$("oAhS").textContent="Guardado en total. Este mes "+(r.ah>=0?"+":"")+money(r.ah)+(sal?" ("+pc(r.ah/sal*100)+" de tu salario).":".");
       // porcentaje de ahorro
-      var MC=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],ps=[],cel="",lab="";
-      for(var k=11;k>=0;k--){var d=new Date(y,m-k,1),kq=monthKey(d.getFullYear(),d.getMonth()),q=de(kq),s2=(salMes(kq)||q.in)+q.ex+q.pr;ps.push(s2?q.ah/s2*100:0);lab+='<span style="text-align:center">'+MC[d.getMonth()].charAt(0)+'</span>'}
-      ps.forEach(function(p){var a=Math.max(.08,Math.min(1,p/25));cel+='<i style="background:rgba('+(p<5?"248,113,113":p<10?"251,191,36":"52,211,153")+','+a.toFixed(2)+')" title="'+pc(p)+'"></i>'});
-      $("oHm").innerHTML='<span>Ahorro</span>'+cel+'<span></span>'+lab;
-      var p=ps[11],usados=ps.filter(function(x){return x>0}),prom=usados.length?usados.reduce(function(a,b){return a+b},0)/usados.length:0;
-      var V=p>=20?["Muy bien","#34D399"]:p>=10?["Bien","#A3E635"]:p>=5?["Regular","#FBBF24"]:["Poco","#F87171"];
-      $("oPct").textContent=pc(p);$("oVer").textContent=V[0];$("oVer").style.cssText="background:"+V[1]+"22;color:"+V[1];
-      $("oPctS").textContent="de tu salario fue a ahorro este mes";$("oProm").textContent=pc(prom);$("oMk").style.left=Math.min(100,p/25*100)+"%";
-      $("oFrase").textContent="Gastaste "+pc(gs)+" de tu salario ("+(gs>=90?"mucho":gs>=70?"normal":"poco")+") y ahorraste "+pc(p)+". "+(p>=prom?"Vas mejor que tu promedio.":"Estás por debajo de tu promedio de "+pc(prom)+".")+" Referencia: 10 % es bien, 20 % o más es muy bien.";
+      var MC=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],ps=[],cel="",lab="",ahA=0,ingA=0;
+      for(var k=0;k<12;k++){var kq=monthKey(y,k),q=de(kq),s2=(salMes(kq)||q.in)+q.ex+q.pr;ps.push(s2?q.ah/s2*100:null);if(s2){ahA+=q.ah;ingA+=s2}lab+='<span style="text-align:center">'+MC[k].charAt(0)+'</span>';
+        var v=ps[k],al=v===null?.08:Math.max(.12,Math.min(1,v/25));cel+='<i class="'+(k===m?"sel":"")+'" style="background:rgba('+(v===null?"140,140,150":v<5?"248,113,113":v<10?"251,191,36":"52,211,153")+','+al.toFixed(2)+')" title="'+MC[k]+": "+(v===null?(q.ah?"falta el salario":"sin datos"):pc(v))+'">'+(v===null?(q.ah?"?":""):Math.round(v))+'</i>'}
+      $("oAnio").textContent="año "+y;$("oHm").innerHTML='<span>%</span>'+cel+'<span></span>'+lab;
+      var hay=ps[m]!==null,p=hay?ps[m]:0,usados=ps.filter(function(x){return x!==null}),prom=usados.length?usados.reduce(function(a,b){return a+b},0)/usados.length:0,mes=MESES[m].toLowerCase();
+      var V=!hay?["Falta salario","#8A8A93"]:p>=20?["Muy bien","#34D399"]:p>=10?["Bien","#A3E635"]:p>=5?["Regular","#FBBF24"]:["Poco","#F87171"];
+      $("oPct").textContent=hay?pc(p):"—";$("oVer").textContent=V[0];$("oVer").style.cssText="background:"+V[1]+"22;color:"+V[1];
+      $("oPctS").textContent="de tu salario fue a ahorro en "+mes;$("oProm").textContent=pc(prom);$("oMk").style.left=Math.max(0,Math.min(100,p/25*100))+"%";
+      var anual=ingA?" En "+y+" llevas ahorrado "+money(ahA)+" de "+money(ingA)+" ("+pc(ahA/ingA*100)+").":"";
+      $("oFrase").textContent=(hay?"En "+mes+" gastaste "+pc(gs)+" de tu salario y ahorraste "+pc(p)+".":"Anota tu salario de "+mes+" (botón Salario) para calcular el porcentaje.")+anual+" Referencia: 10 % es bien, 20 % o más es muy bien.";
     }
     var NOMQ={Pasajes:"Transporte"};
     function hoyK(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
