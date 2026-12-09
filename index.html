@@ -388,6 +388,7 @@ section.oc.oinv{--ol:#26262B;--os:#8A8A93}
 .tapp .obtn{padding:11px 13px;font-size:.9rem;text-align:center;text-decoration:none}
 .tfila{display:flex;align-items:center;gap:6px;border-bottom:1px solid #222227}.tfila .ic{border-bottom:0!important}.tfila .tx{background:transparent;border:0;color:#8A8A93;padding:10px;font-size:1rem}
 .tapp img{width:100%;border-radius:10px}
+.pmes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}.pmes .rb{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #55555E;background:#141418;color:#fff;font-size:1.4rem;padding:0}.pmes select{background:#141418;border:1px solid #44444C;border-radius:10px;padding:10px;font:inherit;text-align:center;text-align-last:center;min-width:0}.pmes .psub{flex:1;text-align:center;font-size:1.05rem;color:var(--ink);margin:0}
 </style>
 <style>
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1033,7 +1034,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   </div>
   <div id="pDentro" hidden>
    <div class="vhead"><h1><span style="color:#8A8A93">▦</span><span id="pTitulo"></span></h1></div>
-   <p class="psub" id="pCuenta" style="margin-top:2px"></p>
+   <div class="pmes"><button type="button" class="rb" id="pAnt" aria-label="Mes anterior">‹</button><select class="psub" id="pCuenta" aria-label="Elegir mes"></select><button type="button" class="rb" id="pSig" aria-label="Mes siguiente">›</button></div>
    <div class="osal" aria-label="Ingresos del mes">
     <div class="sfila"><button type="button" class="vbadge vsal" data-q="salario">Salario <b class="num" id="vB1" style="color:#34D399"></b> <span class="ved">✎</span></button><button type="button" class="vbadge vsal" data-q="extra">Horas extras <b class="num" id="vEx" style="color:#34D399"></b> <span class="ved">✎</span></button><button type="button" class="vbadge vsal" data-q="propina">Propinas <b class="num" id="vPr" style="color:#34D399"></b> <span class="ved">✎</span></button></div>
     <div class="sfila"><span class="vbadge vtot">Total <b class="num" id="vSub"></b></span></div>
@@ -1058,7 +1059,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
  <form class="qbox" id="qForm" autocomplete="off">
   <span class="k">ANOTAR</span><h2 id="qTit"></h2><small id="qSub"></small>
   <div class="qdir" id="qDir" hidden><button type="button" data-dir="1" aria-pressed="true">Ahorro del mes</button><button type="button" data-dir="-1" aria-pressed="false">Retirar</button></div>
-  <input type="hidden" id="qActual"><small id="qLbl" style="color:#8A8A93;font-size:.74rem"></small><label class="qm"><span>$</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
+  <input type="hidden" id="qActual"><small id="qLbl" style="color:#8A8A93;font-size:.74rem"></small><label class="qm"><span>CLP</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
   <div class="qbt"><button type="button" id="qNo">Cancelar</button><button type="submit">Guardar</button></div>
  </form>
 </div>
@@ -2008,12 +2009,23 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     function spark(vals,col){var mx=Math.max.apply(null,vals.concat([1])),mn=Math.min.apply(null,vals),r=(mx-mn)||1;return'<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" vector-effect="non-scaling-stroke" points="'+vals.map(function(v,i){return (i/(vals.length-1)*100).toFixed(1)+","+(24-(v-mn)/r*22).toFixed(1)}).join(" ")+'"/></svg>'}
     function invPinta(){var L=[];try{L=window.__invResumen?window.__invResumen():[]}catch(e){}
       $("oInv").innerHTML=L.map(function(c){return'<button type="button" class="ic" data-inv="'+c.id+'"><span><span>'+esc(c.nombre)+'</span><small>'+c.n+(c.n===1?' comprobante':' comprobantes')+'</small></span><b class="num">'+c.txt+'</b></button>'}).join("")||'<p style="color:#8A8A93;font-size:.8rem">Sin carpetas todavía.</p>';}
+    var pOff=0;
+    function pFecha(){var h=new Date();return pOff?new Date(h.getFullYear(),h.getMonth()+pOff,1):h}
+    function pHoy(){return pOff?monthKey(pFecha().getFullYear(),pFecha().getMonth())+"-01":hoyK()}
+    // Se puede ir desde enero 2026 hasta tres años adelante
+    function pBase(){var h=new Date();return h.getFullYear()*12+h.getMonth()}
+    function pMin(){return 2026*12-pBase()}
+    function pMax(){return (new Date().getFullYear()+3)*12+11-pBase()}
+    function pIr(n){pOff=Math.max(pMin(),Math.min(pMax(),n));vRender()}
+    function pLista(){var sel=$("pCuenta"),o="";for(var i=pMin();i<=pMax();i++){var k=pBase()+i,n=MESES[k%12];o+='<option value="'+i+'">'+n.charAt(0).toUpperCase()+n.slice(1)+" "+Math.floor(k/12)+'</option>'}if(sel.options.length!==pMax()-pMin()+1)sel.innerHTML=o;sel.value=String(pOff);$("pAnt").disabled=pOff<=pMin();$("pSig").disabled=pOff>=pMax()}
+    $("pAnt").addEventListener("click",function(){pIr(pOff-1)});$("pSig").addEventListener("click",function(){pIr(pOff+1)});
+    $("pCuenta").addEventListener("change",function(){pIr(Number(this.value))});
     function vRender(){
       invPinta();
-      var t=new Date(),y=t.getFullYear(),m=t.getMonth(),mk=monthKey(y,m),pm=new Date(y,m-1,1),pk=monthKey(pm.getFullYear(),pm.getMonth());
+      var t=pFecha(),y=t.getFullYear(),m=t.getMonth(),mk=monthKey(y,m),pm=new Date(y,m-1,1),pk=monthKey(pm.getFullYear(),pm.getMonth());
       var de=function(k){return sums(data.entries.filter(function(e){return e.date.indexOf(k)===0}))},r=de(mk),rp=de(pk);
       var SF=(data.pref&&data.pref.salario)||0,sal=(SF||r.in)+r.ex+r.pr,salp=(SF||rp.in)+rp.ex+rp.pr,pc=function(v){return String(Math.round(v*10)/10).replace(".",",")+" %"};
-      $("pCuenta").textContent="Tu mes de "+MESES[m]+" "+y;$("vB1").textContent=money(sal);$("vB1").textContent=money(SF||r.in);$("vEx").textContent=money(r.ex);$("vPr").textContent=money(r.pr);$("vSub").textContent=money(sal);
+      pLista();$("vB1").textContent=money(sal);$("vB1").textContent=money(SF||r.in);$("vEx").textContent=money(r.ex);$("vPr").textContent=money(r.pr);$("vSub").textContent=money(sal);
       var gm=function(k,c){return data.entries.reduce(function(a,e){return e.type==="gasto"&&e.cat===c&&e.date.indexOf(k)===0?a+e.amount:a},0)};
       var NOM={Pasajes:"Transporte"},cats=GCATS.map(function(c){return{c:c,n:NOM[c]||c,v:gm(mk,c)}}).sort(function(a,b){return b.v-a.v});
       var totG=cats.reduce(function(a,c){return a+c.v},0)||1;
@@ -2056,15 +2068,15 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     var NOMQ={Pasajes:"Transporte"};
     function hoyK(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
     var qTipo="";
-    function anotarRapido(q){qTipo=q;var ah=q==="ahorro",d=new Date();
-      if(q==="salario"){var cur=(data.pref&&data.pref.salario)||0,mk0=hoyK().slice(0,7),rr=sums(data.entries.filter(function(e){return e.date.indexOf(mk0)===0})),base=cur||rr.in;
+    function anotarRapido(q){qTipo=q;var ah=q==="ahorro",d=pFecha();
+      if(q==="salario"){var cur=(data.pref&&data.pref.salario)||0,mk0=pHoy().slice(0,7),rr=sums(data.entries.filter(function(e){return e.date.indexOf(mk0)===0})),base=cur||rr.in;
         $("qTit").textContent="Salario del mes";$("qSub").textContent="Lo que ganas al mes. Se reparte en tus gastos, tu ahorro y lo que te queda.";$("qDir").hidden=true;
         $("qActual").value=base;$("qLbl").textContent=cur?"Tu salario mensual (sin extras ni propinas) · 0 = usar lo de Trabajo":"¿Cuánto ganas al mes?";
         $("qMonto").value=base?String(base).replace(/\B(?=(\d{3})+(?!\d))/g,"."):"";$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus();try{$("qMonto").select()}catch(e){}},60);return}
       $("qTit").textContent=ah?"Ahorro":(NOMQ[q]||q);$("qSub").textContent=ah?"Copec Pay · hoy, "+d.getDate()+" de "+MESES[d.getMonth()].toLowerCase():"Gastos de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear();
       $("qDir").hidden=!ah;$("qDir").querySelectorAll("button").forEach(function(b,i){b.setAttribute("aria-pressed",i===0)});
       var ip=q==="extra"||q==="propina";if(ip){$("qTit").textContent=q==="extra"?"Horas extras":"Propinas";$("qSub").textContent="Total de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear()}
-      var mk=hoyK().slice(0,7),tot=data.entries.reduce(function(a,e){return (ah?e.type==="ahorro"&&(e.dir||1)===1:ip?e.type===q:e.type==="gasto"&&e.cat===q)&&e.date.indexOf(mk)===0?a+e.amount:a},0);
+      var mk=pHoy().slice(0,7),tot=data.entries.reduce(function(a,e){return (ah?e.type==="ahorro"&&(e.dir||1)===1:ip?e.type===q:e.type==="gasto"&&e.cat===q)&&e.date.indexOf(mk)===0?a+e.amount:a},0);
       if(ah)$("qSub").textContent="Copec Pay · "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear();
       $("qActual").value=tot;$("qLbl").textContent=ah?"Ahorrado este mes · cámbialo o déjalo en 0 para borrarlo":"Total del mes · cámbialo o déjalo en 0";
       $("qMonto").value=String(tot).replace(/\B(?=(\d{3})+(?!\d))/g,".");$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus();try{$("qMonto").select()}catch(e){}},60)}
@@ -2075,18 +2087,18 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     $("qApp").addEventListener("click",function(ev){if(ev.target===$("qApp"))qCerrar()});
     $("qForm").addEventListener("submit",function(ev){ev.preventDefault();var raw=String($("qMonto").value).trim(),v=raw===""?0:Math.round(parseFloat(raw.replace(/\./g,"").replace(",",".")));if(!(v>=0))return;
       if(qTipo==="salario"){data.pref=data.pref||{};data.pref.salario=v;save();try{render()}catch(e){}qCerrar();
-        var mk1=hoyK().slice(0,7),r1=sums(data.entries.filter(function(e){return e.date.indexOf(mk1)===0})),S1=(v||r1.in)+r1.ex+r1.pr,a1=r1.ah>0?r1.ah:0,pp=function(x){return S1?Math.round(x/S1*100)+" %":"0 %"};
+        var mk1=pHoy().slice(0,7),r1=sums(data.entries.filter(function(e){return e.date.indexOf(mk1)===0})),S1=(v||r1.in)+r1.ex+r1.pr,a1=r1.ah>0?r1.ah:0,pp=function(x){return S1?Math.round(x/S1*100)+" %":"0 %"};
         var t1=$("qOk");t1.textContent=v?"✓ Salario "+money(v)+" · gastos "+pp(r1.out)+" · ahorro "+pp(a1)+" · te queda "+money(S1-r1.out-a1):"✓ Se usa el salario de Trabajo";t1.hidden=false;clearTimeout(t1._t);t1._t=setTimeout(function(){t1.hidden=true},3500);return}
       var ah=qTipo==="ahorro",dir=ah&&$("qDir").querySelector('[aria-pressed="true"]').dataset.dir==="-1"?-1:1,msg;
-      if(ah&&dir===-1){if(!(v>0))return;data.entries.push({id:uid(),type:"ahorro",amount:v,hours:0,rate:0,mode:"",cat:"",note:"",date:hoyK(),dir:-1});msg="✓ Retirado "+money(v)+" del Ahorro"}
-      else if(ah){var mkA=hoyK().slice(0,7),misA=data.entries.filter(function(e){return e.type==="ahorro"&&(e.dir||1)===1&&e.date.indexOf(mkA)===0}).sort(function(a,b){return a.date<b.date?1:-1}),curA=misA.reduce(function(a,e){return a+e.amount},0);
+      if(ah&&dir===-1){if(!(v>0))return;data.entries.push({id:uid(),type:"ahorro",amount:v,hours:0,rate:0,mode:"",cat:"",note:"",date:pHoy(),dir:-1});msg="✓ Retirado "+money(v)+" del Ahorro"}
+      else if(ah){var mkA=pHoy().slice(0,7),misA=data.entries.filter(function(e){return e.type==="ahorro"&&(e.dir||1)===1&&e.date.indexOf(mkA)===0}).sort(function(a,b){return a.date<b.date?1:-1}),curA=misA.reduce(function(a,e){return a+e.amount},0);
         if(v===curA){qCerrar();return}
-        if(v>curA)data.entries.push({id:uid(),type:"ahorro",amount:v-curA,hours:0,rate:0,mode:"",cat:"",note:"",date:hoyK(),dir:1});
+        if(v>curA)data.entries.push({id:uid(),type:"ahorro",amount:v-curA,hours:0,rate:0,mode:"",cat:"",note:"",date:pHoy(),dir:1});
         else{var sobA=curA-v,quA={};misA.forEach(function(e){if(sobA<=0)return;if(e.amount<=sobA){sobA-=e.amount;quA[e.id]=1}else{e.amount-=sobA;sobA=0;delete e.example}});data.entries=data.entries.filter(function(e){return!quA[e.id]})}
         msg=v?"✓ Ahorro de este mes queda en "+money(v):"✓ Ahorro de este mes borrado"}
-      else{var ip2=qTipo==="extra"||qTipo==="propina",mk=hoyK().slice(0,7),mis=data.entries.filter(function(e){return (ip2?e.type===qTipo:e.type==="gasto"&&e.cat===qTipo)&&e.date.indexOf(mk)===0}).sort(function(a,b){return a.date<b.date?1:-1}),cur=mis.reduce(function(a,e){return a+e.amount},0);
+      else{var ip2=qTipo==="extra"||qTipo==="propina",mk=pHoy().slice(0,7),mis=data.entries.filter(function(e){return (ip2?e.type===qTipo:e.type==="gasto"&&e.cat===qTipo)&&e.date.indexOf(mk)===0}).sort(function(a,b){return a.date<b.date?1:-1}),cur=mis.reduce(function(a,e){return a+e.amount},0);
         if(v===cur){qCerrar();return}
-        if(v>cur)data.entries.push(ip2?{id:uid(),type:qTipo,amount:v-cur,hours:0,rate:0,mode:"monto",cat:"",note:"Desde Personal",date:hoyK(),dir:1}:{id:uid(),type:"gasto",amount:v-cur,hours:0,rate:0,mode:"",cat:qTipo,note:"",date:hoyK(),dir:1});
+        if(v>cur)data.entries.push(ip2?{id:uid(),type:qTipo,amount:v-cur,hours:0,rate:0,mode:"monto",cat:"",note:"Desde Personal",date:pHoy(),dir:1}:{id:uid(),type:"gasto",amount:v-cur,hours:0,rate:0,mode:"",cat:qTipo,note:"",date:pHoy(),dir:1});
         else{var sobra=cur-v,quitar={};mis.forEach(function(e){if(sobra<=0)return;if(e.amount<=sobra){sobra-=e.amount;quitar[e.id]=1}else{e.amount-=sobra;sobra=0;delete e.example}});data.entries=data.entries.filter(function(e){return!quitar[e.id]})}
         msg="✓ "+$("qTit").textContent+" queda en "+money(v)}
       save();try{render()}catch(e){}qCerrar();var t=$("qOk");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(function(){t.hidden=true},2200)});
