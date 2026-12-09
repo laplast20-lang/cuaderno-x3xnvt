@@ -381,6 +381,13 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .tools{display:flex;gap:8px}
 .notas{width:100%;min-height:46vh;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;font:inherit;font-size:1rem;line-height:1.5;resize:vertical}
 .notas-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.78rem;color:var(--soft)}
+section.oc.oinv{--ol:#26262B;--os:#8A8A93}
+.tapp{position:fixed;inset:0;z-index:36;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#08080A;color:var(--ink);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
+.tapp[hidden]{display:none}.tapp .tin{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.tapp input[type=text]{width:100%;box-sizing:border-box;background:#17171a;border:1px solid #34343a;border-radius:10px;color:#fff;padding:12px;font:inherit;font-size:16px}
+.tapp .obtn{padding:11px 13px;font-size:.9rem;text-align:center;text-decoration:none}
+.tfila{display:flex;align-items:center;gap:6px;border-bottom:1px solid #222227}.tfila .ic{border-bottom:0!important}.tfila .tx{background:transparent;border:0;color:#8A8A93;padding:10px;font-size:1rem}
+.tapp img{width:100%;border-radius:10px}
 </style>
 <style>
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1043,6 +1050,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
      <p class="ofrase" id="oFrase"></p></section>
     <section class="oc a-vac oinv" aria-label="Inversiones"><div class="oh"><span>◈ Inversiones</span><span>comprobantes y motivos</span></div><div id="oInv"></div><button class="obtn" type="button" id="oInvB">Abrir inversiones ›</button></section>
    </div>
+   <section class="oc oinv" aria-label="Trámites" style="margin-top:14px"><div class="oh"><span>▤ Trámites</span><span>documentos y fotos</span></div><div id="oTra"></div><button class="obtn" type="button" id="oTraB">Abrir trámites ›</button></section>
   </div>
  </div>
 </div>
@@ -2308,11 +2316,90 @@ body:has(#portada[hidden]) .nube{display:none}
   <div class="msg" id="sMsg" role="status"></div>
  </div>
 </div>
+<div class="tapp" id="tApp" hidden role="region" aria-label="Trámites"><div class="tin" id="tIn"></div><input type="file" id="tFoto" accept="image/*" hidden><input type="file" id="tPdf" accept="application/pdf" hidden></div>
+<script>
+(function(){
+  var K="mi-cuaderno-tramites-v1",BK="tramites";
+  var $=function(i){return document.getElementById(i)};
+  var carpeta=null,doc=null,aviso="",ocupado=false,titulo="",blob=null,url="",link="";
+  function leer(){try{var d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.carpetas))return d}catch(e){}return{carpetas:[]}}
+  function guardar(d){localStorage.setItem(K,JSON.stringify(d))}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  function cuenta(n){return n+(n===1?" documento":" documentos")}
+  function nube(){var n=window.__nube?window.__nube():null;return n&&n.sb&&n.u?n:null}
+  function filas(d,borrar){return d.carpetas.map(function(c){return'<div class="tfila"><button type="button" class="ic" data-c="'+c.id+'"><span><span>'+esc(c.nombre)+'</span><small>'+cuenta(c.docs.length)+'</small></span><b>›</b></button>'+(borrar?'<button type="button" class="tx" data-ren="'+c.id+'" aria-label="Cambiar nombre">✎</button><button type="button" class="tx" data-delc="'+c.id+'" aria-label="Borrar carpeta">✕</button>':'')+'</div>'}).join("")||'<p style="color:#8A8A93;font-size:.8rem">Sin carpetas todavía.</p>'}
+  function caja(titulo,sub,cuerpo){return'<section class="oc oinv"><div class="oh"><span>▤ '+titulo+'</span><span>'+sub+'</span></div>'+cuerpo+'</section>'}
+  function pinta(){
+    var d=leer();if($("oTra"))$("oTra").innerHTML=filas(d,false);
+    if($("tApp").hidden||ocupado)return;
+    var c=d.carpetas.filter(function(x){return x.id===carpeta})[0],h;
+    var msg=aviso?'<p role="status" style="color:#FBBF24;font-size:.85rem">'+esc(aviso)+'</p>':'';
+    if(doc){
+      h='<button type="button" class="obtn" data-a="volverDoc">‹ Volver</button>'+caja(esc(doc.titulo),doc.tipo,(!url?'<p style="color:#8A8A93">'+(aviso?'':'Abriendo…')+'</p>':(doc.tipo==="Foto"?'<img src="'+url+'" alt="'+esc(doc.titulo)+'">':'<a class="obtn" href="'+link+'" target="_blank" rel="noopener">Abrir PDF</a>')+'<button type="button" class="obtn" data-a="compartir">Compartir o guardar</button>')+'<button type="button" class="obtn" data-a="borrar" style="color:#F87171">Borrar documento</button>'+msg);
+    }else if(c){
+      h='<button type="button" class="obtn" data-a="volver">‹ Volver a Trámites</button>'+caja(esc(c.nombre),cuenta(c.docs.length),c.docs.map(function(x){return'<button type="button" class="ic" data-d="'+x.id+'"><span><span>'+esc(x.titulo)+'</span><small>'+x.tipo+' · '+x.fecha.split("-").reverse().join("/")+'</small></span><b>Ver</b></button>'}).join("")+(nube()?'<input type="text" id="tNom" maxlength="60" placeholder="Título del documento" aria-label="Título del documento"><button type="button" class="obtn" data-a="foto">+ Subir foto</button><button type="button" class="obtn" data-a="pdf">+ Subir PDF</button>':'<p style="font-size:.85rem">Para subir documentos entra con tu cuenta.</p><button type="button" class="obtn" data-a="entrar">Entrar con mi cuenta</button>')+msg);
+    }else{
+      carpeta=null;
+      h='<button type="button" class="obtn" data-a="cerrar">‹ Volver a Personal</button>'+caja("Trámites","tus carpetas",filas(d,true)+'<input type="text" id="tNom" maxlength="40" placeholder="Nombre de la carpeta nueva" aria-label="Nombre de la carpeta nueva"><button type="button" class="obtn" data-a="crear">+ Crear carpeta</button>'+msg);
+    }
+    var antes=$("tNom")?$("tNom").value:"";$("tIn").innerHTML=h;if($("tNom"))$("tNom").value=antes;
+  }
+  window.__tramPinta=pinta;
+  function limpia(){$("tIn").innerHTML="";aviso=""}
+  function abrir(c){carpeta=c||null;doc=null;limpia();$("tApp").hidden=false;$("tApp").scrollTop=0;pinta()}
+  // Las fotos se achican antes de subir para que rinda el espacio
+  function achicar(f){return new Promise(function(ok,mal){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var e=Math.min(1,2000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*e);c.height=Math.round(i.height*e);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):mal()},"image/jpeg",.85)};i.onerror=mal;i.src=u})}
+  function subir(f,tipo){var n=nube(),cid=carpeta,t=titulo;if(!n||!f)return;
+    ocupado=true;var botones=$("tIn").querySelectorAll("button");[].forEach.call(botones,function(b){b.disabled=true});
+    var p=document.createElement("p");p.textContent="Subiendo a la nube…";$("tIn").appendChild(p);
+    var did=id(),ruta=n.u.id+"/"+did+(tipo==="PDF"?".pdf":".jpg");
+    (tipo==="PDF"?Promise.resolve(f):achicar(f)).then(function(b){
+      if(b.size>10485760)throw new Error("El archivo pesa más de 10 MB.");
+      return n.sb.storage.from(BK).upload(ruta,b,{contentType:tipo==="PDF"?"application/pdf":"image/jpeg"})
+    }).then(function(r){if(r.error)throw new Error("No se pudo subir. Revisa tu internet e intenta otra vez.");
+      var d=leer(),c=d.carpetas.filter(function(x){return x.id===cid})[0],h=new Date();
+      if(!c)throw new Error("La carpeta ya no existe.");
+      c.docs.push({id:did,titulo:t,tipo:tipo,ruta:ruta,fecha:h.getFullYear()+"-"+("0"+(h.getMonth()+1)).slice(-2)+"-"+("0"+h.getDate()).slice(-2)});guardar(d);aviso="Guardado en la nube ✓";if($("tNom"))$("tNom").value=""
+    }).catch(function(e){aviso=e&&e.message?e.message:"No se pudo leer el archivo."}).then(function(){ocupado=false;pinta()})}
+  function ver(x){var n=nube();doc=x;url=link="";blob=null;limpia();if(!n){aviso="Entra con tu cuenta para ver el documento.";pinta();return}pinta();
+    Promise.all([n.sb.storage.from(BK).download(x.ruta),n.sb.storage.from(BK).createSignedUrl(x.ruta,3600)]).then(function(r){
+      if(doc!==x)return;if(r[0].error||r[1].error){aviso="No se pudo abrir. Revisa tu internet.";pinta();return}
+      blob=r[0].data;url=URL.createObjectURL(blob);link=r[1].data.signedUrl;pinta()}).catch(function(){aviso="No se pudo abrir. Revisa tu internet.";pinta()})}
+  function compartir(){if(!blob)return;var nom=doc.titulo.replace(/[\\/:*?"<>|]/g,"-")+(doc.tipo==="PDF"?".pdf":".jpg"),f=new File([blob],nom,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}
+    var a=document.createElement("a");a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove()}
+  function quitarArchivos(rutas){var n=nube();return rutas.length?n.sb.storage.from(BK).remove(rutas).then(function(r){if(r.error)throw r.error}):Promise.resolve()}
+  $("tIn").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b||ocupado)return;var d=leer(),a=b.dataset.a,nom=$("tNom")?$("tNom").value.trim():"";
+    if(b.dataset.c){abrir(b.dataset.c);return}
+    if(b.dataset.d){var c=d.carpetas.filter(function(x){return x.id===carpeta})[0];ver(c.docs.filter(function(x){return x.id===b.dataset.d})[0]);return}
+    if(b.dataset.ren){var cr=d.carpetas.filter(function(x){return x.id===b.dataset.ren})[0],nn=(prompt("Nuevo nombre de la carpeta",cr.nombre)||"").trim();if(nn){cr.nombre=nn.slice(0,40);guardar(d);pinta()}return}
+    if(b.dataset.delc){var cb=d.carpetas.filter(function(x){return x.id===b.dataset.delc})[0];
+      if(cb.docs.length&&!nube()){aviso="Entra con tu cuenta para borrar una carpeta con documentos.";pinta();return}
+      if(!confirm("¿Borrar la carpeta «"+cb.nombre+"» y sus "+cuenta(cb.docs.length)+"? No se puede deshacer."))return;
+      quitarArchivos(cb.docs.map(function(x){return x.ruta})).then(function(){var z=leer();z.carpetas=z.carpetas.filter(function(x){return x.id!==cb.id});guardar(z);pinta()}).catch(function(){aviso="No se pudo borrar. Revisa tu internet.";pinta()});return}
+    aviso="";
+    if(a==="cerrar"){$("tApp").hidden=true;pinta()}
+    else if(a==="volver")abrir(null);
+    else if(a==="volverDoc"){doc=null;limpia();pinta()}
+    else if(a==="crear"){if(!nom)aviso="Escribe el nombre de la carpeta.";else{d.carpetas.push({id:id(),nombre:nom,docs:[]});guardar(d);$("tNom").value=""}pinta()}
+    else if(a==="foto"||a==="pdf"){if(!nom){aviso="Escribe primero el título del documento.";pinta();return}titulo=nom;$(a==="foto"?"tFoto":"tPdf").click()}
+    else if(a==="entrar"){$("nubeBtn").click()}
+    else if(a==="compartir")compartir();
+    else if(a==="borrar"){if(!nube()){aviso="Entra con tu cuenta para borrar.";pinta();return}if(!confirm("¿Borrar «"+doc.titulo+"»? No se puede deshacer."))return;var x=doc;
+      quitarArchivos([x.ruta]).then(function(){var z=leer();z.carpetas.forEach(function(c){c.docs=c.docs.filter(function(y){return y.id!==x.id})});guardar(z);doc=null;limpia();pinta()}).catch(function(){aviso="No se pudo borrar. Revisa tu internet.";pinta()})}
+  });
+  [["tFoto","Foto"],["tPdf","PDF"]].forEach(function(p){$(p[0]).addEventListener("change",function(){var f=this.files[0];this.value="";if(f)subir(f,p[1])})});
+  $("oTraB").addEventListener("click",function(){abrir(null)});
+  $("oTra").addEventListener("click",function(ev){var b=ev.target.closest("[data-c]");if(b){ev.stopPropagation();abrir(b.dataset.c)}});
+  pinta();
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.75.0/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
   var URL_SB="https://kpeczgicysdyfdvlbdpv.supabase.co",LLAVE="sb_publishable_mMQdhRi11LE_LO-ppdemhw_t7m2YPQU";
-  var CLAVES=["mi-cuaderno-v2","mi-cuaderno-notas-v1","mi-cuaderno-personal-v1","cuaderno-tasa"],META="cuaderno-sync";
+  var CLAVES=["mi-cuaderno-v2","mi-cuaderno-notas-v1","mi-cuaderno-personal-v1","cuaderno-tasa","mi-cuaderno-tramites-v1"],META="cuaderno-sync";
   var $=function(i){return document.getElementById(i)};
   var sb=null,usuario=null,canal=null,aplicando=false,tSubir=null,pendiente=null,listo=false;
   var meta={t:0,dev:""};try{var m=JSON.parse(localStorage.getItem(META));if(m)meta=m}catch(e){}
@@ -2349,11 +2436,12 @@ body:has(#portada[hidden]) .nube{display:none}
   function cuantos(d){try{return JSON.parse(d["mi-cuaderno-v2"]).entries.length}catch(e){return 0}}
   function aplicar(fila){var d=fila.datos||{},antes=paquete(),cambioOtros=false;
     try{setOrig.call(localStorage,"cuaderno-respaldo-antes-sync",JSON.stringify({t:Date.now(),datos:antes}))}catch(e){}
-    aplicando=true;try{CLAVES.forEach(function(k){if(d[k]!==undefined&&d[k]!==antes[k]){setOrig.call(localStorage,k,d[k]);if(k!=="mi-cuaderno-v2")cambioOtros=true}})}finally{aplicando=false}
+    aplicando=true;try{CLAVES.forEach(function(k){if(d[k]!==undefined&&d[k]!==antes[k]){setOrig.call(localStorage,k,d[k]);if(k!=="mi-cuaderno-v2"&&k!=="mi-cuaderno-tramites-v1")cambioOtros=true}})}finally{aplicando=false}
     meta.t=fila.actualizado;meta.rt=fila.actualizado;guardaMeta();
     try{window.__cuadernoRecargar&&window.__cuadernoRecargar()}catch(e){}
     if(window.__monteRefrescar)try{window.__monteRefrescar()}catch(e){}
     if(cambioOtros){var abierto=[].some.call(document.querySelectorAll(".scrim,.qapp,.sapp"),function(x){return!x.hidden});if(!abierto&&$("papp").hidden&&$("napp").hidden)location.reload();else pendiente=true}
+    if(window.__tramPinta)window.__tramPinta();
     estado("ok","Sincronizado")}
   function traer(primera){if(!usuario)return Promise.resolve();
     return sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){
@@ -2404,6 +2492,7 @@ body:has(#portada[hidden]) .nube{display:none}
   $("sSalir").addEventListener("click",function(){sb.auth.signOut().then(function(){msg("Saliste. Tus datos siguen en este aparato.");pintaDentro()})});
   $("sUsarNube").addEventListener("click",function(){sb.from("cuaderno").select("datos,actualizado,dispositivo").eq("user_id",usuario.id).maybeSingle().then(function(r){if(r.data){listo=true;aplicar(r.data);meta.rt=r.data.actualizado;guardaMeta()}$("sElige").hidden=true;pintaDentro();msg("Listo: usando los datos de la nube.")})});
   $("sUsarAqui").addEventListener("click",function(){listo=true;meta.t=Date.now();guardaMeta();subir().then(function(){$("sElige").hidden=true;pintaDentro();msg("Listo: la nube ahora tiene los datos de este aparato.")})});
+  window.__nube=function(){return{sb:sb,u:usuario}};
   iniciar();
 })();
 </script>
