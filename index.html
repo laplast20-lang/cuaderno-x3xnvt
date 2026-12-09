@@ -389,6 +389,7 @@ section.oc.oinv{--ol:#26262B;--os:#8A8A93}
 .tfila{display:flex;align-items:center;gap:6px;border-bottom:1px solid #222227}.tfila .ic{border-bottom:0!important}.tfila .tx{background:transparent;border:0;color:#8A8A93;padding:10px;font-size:1rem}
 .tapp img{width:100%;border-radius:10px}
 .pmes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0}.pmes .rb{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #55555E;background:#141418;color:#fff;font-size:1.4rem;padding:0}.pmes select{background:#141418;border:1px solid #44444C;border-radius:10px;padding:10px;font:inherit;text-align:center;text-align-last:center;min-width:0}.pmes .psub{flex:1;text-align:center;font-size:1.05rem;color:var(--ink);margin:0}
+.qcats{display:flex;flex-wrap:wrap;gap:8px}.qcats[hidden]{display:none}.qcats button{border:1px solid #45454D;background:transparent;color:#fff;border-radius:20px;padding:8px 12px;font:inherit;font-size:.82rem}.qcats button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
 </style>
 <style>
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1040,8 +1041,8 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     <div class="sfila"><span class="vbadge vtot">Total <b class="num" id="vSub"></b></span></div>
    </div>
    <div class="ov" style="margin-top:14px">
-    <section class="oc a-fun"><div class="okpi"><div><b class="num" id="oFunK"></b><small id="oFunS"></small></div><div class="vs"><em id="oFunCh"></em>vs mes anterior</div></div><div class="ofun" id="oFun"></div></section>
-    <section class="oc a-pie"><div class="okpi"><div><b class="num" id="oPieK"></b><small>A dónde va tu dinero este mes</small></div><div class="vs"><em id="oPieCh"></em>ahorro vs mes anterior</div></div><div class="opie" id="oPie"></div></section>
+    <section class="oc a-fun"><div class="oh"><span>↯ Gastos</span><button type="button" class="obtn" data-q="gastoNuevo">+ Anotar gasto</button></div><div class="okpi"><div><b class="num" id="oFunK"></b><small id="oFunS"></small></div><div class="vs"><em id="oFunCh"></em>vs mes anterior</div></div><div class="ofun" id="oFun"></div></section>
+    <section class="oc a-pie"><div class="oh"><span>↯ Gastos y ahorro</span><button type="button" class="obtn" data-q="gastoNuevo">+ Anotar gasto</button></div><div class="okpi"><div><b class="num" id="oPieK"></b><small>A dónde va tu dinero este mes</small></div><div class="vs"><em id="oPieCh"></em>ahorro vs mes anterior</div></div><div class="opie" id="oPie"></div></section>
     <section class="oc a-lst"><div class="oh"><span>↯ Gastos de mayor a menor</span><span>este mes</span></div><div class="olst" id="oLst"></div></section>
     <section class="oc a-aho" style="cursor:pointer" title="Ver la montaña de tu ahorro"><div class="oh"><span>◎ Ahorro</span><span>Ver pirámide ▲</span></div><div class="oaho"><button type="button" class="cir tri" aria-label="Ver la pirámide de tu ahorro"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9 L17 18 H7 Z" fill="#fff" opacity=".85"/></svg></button><small style="color:#8A8A93;font-size:.72rem">Toca el triángulo para ver tu progreso</small><b class="num" id="oAhT"></b><p id="oAhS"></p><button class="obtn" type="button" id="oAhB" data-q="ahorro">＋ Anotar ahorro</button></div></section>
     <section class="oc a-pct opct"><div class="oh"><span>◷ Porcentaje de ahorro</span><span id="oAnio"></span></div>
@@ -1059,7 +1060,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
  <form class="qbox" id="qForm" autocomplete="off">
   <span class="k">ANOTAR</span><h2 id="qTit"></h2><small id="qSub"></small>
   <div class="qdir" id="qDir" hidden><button type="button" data-dir="1" aria-pressed="true">Ahorro del mes</button><button type="button" data-dir="-1" aria-pressed="false">Retirar</button></div>
-  <input type="hidden" id="qActual"><small id="qLbl" style="color:#8A8A93;font-size:.74rem"></small><label class="qm"><span>CLP</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
+  <div class="qcats" id="qCats" hidden></div><input type="hidden" id="qActual"><small id="qLbl" style="color:#8A8A93;font-size:.74rem"></small><label class="qm"><span>CLP</span><input id="qMonto" type="text" inputmode="numeric" placeholder="0" aria-label="Cantidad en pesos"></label>
   <div class="qbt"><button type="button" id="qNo">Cancelar</button><button type="submit">Guardar</button></div>
  </form>
 </div>
@@ -2072,6 +2073,10 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     function hoyK(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
     var qTipo="";
     function anotarRapido(q){qTipo=q;var ah=q==="ahorro",d=pFecha();
+      $("qCats").hidden=q!=="gastoNuevo";
+      if(q==="gastoNuevo"){$("qTit").textContent="Nuevo gasto";$("qSub").textContent="Gasto de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear()+". Elige en qué fue.";$("qDir").hidden=true;
+        $("qCats").innerHTML=GCATS.map(function(c,i){return'<button type="button" data-cat="'+c+'" aria-pressed="'+(i===0)+'">'+(NOMQ[c]||c)+'</button>'}).join("");
+        $("qActual").value=0;$("qLbl").textContent="¿Cuánto gastaste? Se suma a lo que ya anotaste.";$("qMonto").value="";$("qApp").hidden=false;setTimeout(function(){$("qMonto").focus()},60);return}
       if(q==="salario"){var mk0=pHoy().slice(0,7),cur=salMes(mk0),rr=sums(data.entries.filter(function(e){return e.date.indexOf(mk0)===0})),base=cur||rr.in;
         $("qTit").textContent="Salario del mes";$("qSub").textContent="Salario de "+MESES[d.getMonth()].toLowerCase()+" "+d.getFullYear()+". Cada mes guarda el suyo.";$("qDir").hidden=true;
         $("qActual").value=base;$("qLbl").textContent=cur?"Salario de este mes (sin extras ni propinas) · 0 = usar lo de Trabajo":"¿Cuánto ganaste este mes?";
@@ -2087,8 +2092,12 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     $("qDir").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("qDir").querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
       var ret=b.dataset.dir==="-1",t0=Number($("qActual").value)||0;$("qLbl").textContent=ret?"¿Cuánto sacas de tu ahorro?":"Ahorrado este mes · cámbialo o déjalo en 0 para borrarlo";$("qMonto").value=ret?"":String(t0).replace(/\B(?=(\d{3})+(?!\d))/g,".");$("qMonto").focus()});
     $("qNo").addEventListener("click",qCerrar);
+    $("qCats").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;[].forEach.call($("qCats").children,function(x){x.setAttribute("aria-pressed",x===b)})});
     $("qApp").addEventListener("click",function(ev){if(ev.target===$("qApp"))qCerrar()});
     $("qForm").addEventListener("submit",function(ev){ev.preventDefault();var raw=String($("qMonto").value).trim(),v=raw===""?0:Math.round(parseFloat(raw.replace(/\./g,"").replace(",",".")));if(!(v>=0))return;
+      if(qTipo==="gastoNuevo"){if(!(v>0))return;var cat=$("qCats").querySelector('[aria-pressed="true"]').dataset.cat;
+        data.entries.push({id:uid(),type:"gasto",amount:v,hours:0,rate:0,mode:"",cat:cat,note:"",date:pHoy(),dir:1});save();try{render()}catch(e){}qCerrar();
+        var tg=$("qOk");tg.textContent="✓ Gasto "+money(v)+" en "+(NOMQ[cat]||cat);tg.hidden=false;clearTimeout(tg._t);tg._t=setTimeout(function(){tg.hidden=true},2200);return}
       if(qTipo==="salario"){var mkS=pHoy().slice(0,7);salMes(mkS);data.pref.salarios[mkS]=v;save();try{render()}catch(e){}qCerrar();
         var mk1=pHoy().slice(0,7),r1=sums(data.entries.filter(function(e){return e.date.indexOf(mk1)===0})),S1=(v||r1.in)+r1.ex+r1.pr,a1=r1.ah>0?r1.ah:0,pp=function(x){return S1?Math.round(x/S1*100)+" %":"0 %"};
         var t1=$("qOk");t1.textContent=v?"✓ Salario "+money(v)+" · gastos "+pp(r1.out)+" · ahorro "+pp(a1)+" · te queda "+money(S1-r1.out-a1):"✓ Se usa el salario de Trabajo";t1.hidden=false;clearTimeout(t1._t);t1._t=setTimeout(function(){t1.hidden=true},3500);return}
