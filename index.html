@@ -888,7 +888,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
       <div class="invtot"><span class="note" id="invMoneda"></span><div class="tots num" id="invTotal"></div></div>
       <div class="tcbox">
         <div class="tcrow"><span class="note">Todo junto, equivalente en</span>
-          <select id="invVer" aria-label="Moneda para ver el total"><option value="BOB">Bs (Bolivianos)</option><option value="CLP">CLP (Pesos chilenos)</option><option value="USD">$ (Dólares)</option></select></div>
+          <select id="invVer" aria-label="Moneda para ver el total"><option value="BOB">Bs (Bolivianos)</option><option value="CLP">CLP (Pesos chilenos)</option><option value="USD">US$ (Dólares)</option></select></div>
         <b class="num eq" id="invEquiv"></b>
         <p class="hint" id="tcInfo"></p>
         <button class="btn" type="button" id="tcActualizar">Actualizar tipo de cambio</button>
@@ -1171,7 +1171,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
         <input id="invArchivo" type="file" accept="image/*" multiple style="display:none">
       </div>
       <label class="full" for="invMon"><span>Moneda de este pago</span>
-        <select id="invMon"><option value="BOB">Bs (Bolivianos)</option><option value="CLP">CLP (Pesos chilenos)</option><option value="USD">$ (Dólares)</option></select>
+        <select id="invMon"><option value="BOB">Bs (Bolivianos)</option><option value="CLP">CLP (Pesos chilenos)</option><option value="USD">US$ (Dólares)</option></select>
       </label>
       <label for="invMonto"><span id="invMontoL">Monto</span><input id="invMonto" type="text" inputmode="decimal" placeholder="0" required></label>
       <label for="invFecha"><span>Fecha</span><input id="invFecha" type="date" required></label>
@@ -1194,7 +1194,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     <form class="form" id="carpForm" autocomplete="off">
       <label class="full" for="carpNombre"><span>Nombre de la carpeta</span><input id="carpNombre" type="text" maxlength="40" placeholder="Ej.: Inversión Bolivia" required></label>
       <label class="full" id="carpMonedaL" for="carpMoneda"><span>Moneda principal de la carpeta (cada pago puede cambiarla)</span>
-        <select id="carpMoneda"><option value="BOB">Bs (Bolivianos)</option><option value="CLP">CLP (Pesos chilenos)</option><option value="USD">$ (Dólares)</option></select>
+        <select id="carpMoneda"><option value="BOB">Bs (Bolivianos)</option><option value="CLP">CLP (Pesos chilenos)</option><option value="USD">US$ (Dólares)</option></select>
       </label>
       <div class="full tools"><button class="btn primary" style="flex:1" type="submit" id="carpGuardar">Crear carpeta</button></div>
     </form>
@@ -1270,7 +1270,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   }
   function money(n){
     var neg=n<0,a=Math.round(Math.abs(n));
-    return (neg?"-":"")+"$ "+String(a).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+    return (neg?"-":"")+"CLP "+String(a).replace(/\B(?=(\d{3})+(?!\d))/g,".");
   }
   function short(n){var a=Math.abs(n);return (n<0?"-":"+")+(a>=1000?(a/1000).toFixed(a>=10000?0:1).replace(".",",")+"k":Math.round(a))}
   function monthKey(y,m){return y+"-"+String(m+1).padStart(2,"0")}
@@ -1761,7 +1761,7 @@ html.bn .x{border-color:#3A3A40;color:#fff}
   $("pdfBtn").addEventListener("click",compartirPDF);$("pdfBtn2").addEventListener("click",compartirPDF);
 
   // ---------- Inversión: carpetas con comprobantes (foto + monto + fecha + motivo)
-  var MONEDAS={CLP:{s:"CLP",d:0},BOB:{s:"Bs",d:2},USD:{s:"$",d:2}};
+  var MONEDAS={CLP:{s:"CLP",d:0},BOB:{s:"Bs",d:2},USD:{s:"US$",d:2}};
   var NOMBRE_MON={CLP:"Pesos chilenos",BOB:"Bolivianos",USD:"Dólares"};
   // Tipo de cambio oficial del Banco Central de Bolivia (lo deja listo un proceso automático en tipos-de-cambio.json)
   var TC=null,TC_KEY="cuaderno-tc",tcMsg="";
@@ -1775,8 +1775,8 @@ html.bn .x{border-color:#3A3A40;color:#fff}
     var el=$("tcStrip");if(!el)return;
     if(!TC){el.innerHTML='<span class="tcp">Tipo de cambio: conéctate a internet para cargarlo. Toca aquí.</span>';return}
     var clpUsd=TC.clp_usd||(TC.usd_bob/TC.clp_bob),f=TC.fecha;
-    el.innerHTML='<span class="tcp"><b>$ 1</b> = <i>Bs '+miles(TC.usd_bob,2)+'</i></span>'+
-      '<span class="tcp"><b>$ 1</b> = <i>CLP '+miles(clpUsd,2)+'</i></span>'+
+    el.innerHTML='<span class="tcp"><b>US$ 1</b> = <i>Bs '+miles(TC.usd_bob,2)+'</i></span>'+
+      '<span class="tcp"><b>US$ 1</b> = <i>CLP '+miles(clpUsd,2)+'</i></span>'+
       '<span class="tcp"><b>Bs 1</b> = <i>CLP '+miles(1/TC.clp_bob,2)+'</i></span>'+
       '<small>BCB '+f.slice(8)+'/'+f.slice(5,7)+'/'+f.slice(0,4)+'</small>';
   }
@@ -2172,8 +2172,8 @@ html.bn .x{border-color:#3A3A40;color:#fff}
       document.querySelectorAll("#mChips [data-m]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.m===k)});
       if(k==="ini")h='<span class="k">INICIO · '+N.iniL.toUpperCase()+'</span><span class="v num">'+money2(N.ini)+'</span><div class="r"><span>Desde entonces</span><span class="num">+'+money2(N.hoy-N.ini)+'</span></div><p>La base de la montaña: los pocos puntos de abajo son tu primer mes guardando en Copec Pay.</p>';
       else if(k==="ant")h='<span class="k">MES ANTERIOR · '+N.antL.toUpperCase()+'</span><span class="v num">'+money2(N.ant)+'</span><div class="r"><span>Crecimiento desde el inicio</span><span class="num">'+(N.ini?"+"+pc((N.ant-N.ini)/N.ini*100):"—")+'</span></div><p>Más puntos: todo lo que llevabas guardado al cerrar el mes pasado.</p>';
-      else if(k==="hoy")h='<span class="k">ESTADO ACTUAL · '+N.hoyL.toUpperCase()+'</span><span class="v num">'+money2(N.hoy)+'</span><div class="r"><span>Este mes</span><span class="num">'+(dif>=0?"+":"")+money2(dif)+'</span></div><div class="r"><span>vs mes anterior</span><span class="num">'+(N.ant?(dif>=0?"+":"")+pc(dif/N.ant*100):"—")+'</span></div><div class="r"><span>Ganas por día ('+tasaTxt()+' al año)</span><span class="num">+'+money2(N.dia)+'</span></div><div class="r"><span>En dólares</span><span class="num">'+usd(N.hoy)+'</span></div><p>La subida blanca: donde estás hoy, en pesos chilenos.</p>';
-      else{var gan=N[k]-N.hoy;h='<span class="k">'+NOM[k]+'</span><span class="v num">'+money2(N[k])+' <small style="font-size:.8rem">CLP</small></span><div class="r"><span>Ganarías en '+DIAS[k]+' días</span><span class="num">+'+money2(gan)+'</span></div><div class="r"><span>Por día</span><span class="num">+'+money2(N.dia)+'</span></div><div class="r"><span>En dólares</span><span class="num">'+usd(N[k])+'</span></div><p>Lo estimado: tu ahorro de hoy creciendo al '+tasaTxt()+' al año, sumando un poquito cada día. Si sigues guardando, sube más.</p>'}
+      else if(k==="hoy")h='<span class="k">ESTADO ACTUAL · '+N.hoyL.toUpperCase()+'</span><span class="v num">'+money2(N.hoy)+'</span><div class="r"><span>Este mes</span><span class="num">'+(dif>=0?"+":"")+money2(dif)+'</span></div><div class="r"><span>vs mes anterior</span><span class="num">'+(N.ant?(dif>=0?"+":"")+pc(dif/N.ant*100):"—")+'</span></div><div class="r"><span>Ganas por día ('+tasaTxt()+' al año)</span><span class="num">+'+money2(N.dia)+'</span></div><p>La subida blanca: donde estás hoy, en pesos chilenos.</p>';
+      else{var gan=N[k]-N.hoy;h='<span class="k">'+NOM[k]+'</span><span class="v num">'+money2(N[k])+'</span><div class="r"><span>Ganarías en '+DIAS[k]+' días</span><span class="num">+'+money2(gan)+'</span></div><div class="r"><span>Por día</span><span class="num">+'+money2(N.dia)+'</span></div><p>Lo estimado: tu ahorro de hoy creciendo al '+tasaTxt()+' al año, sumando un poquito cada día. Si sigues guardando, sube más.</p>'}
       $("mInfo").innerHTML=h}
     function barras(){var c=$("mBar"),d=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*d;c.height=h*d;var x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
       var S=Mx.niv.serie,mx=Math.max.apply(null,S.map(function(s){return Math.abs(s.ap)}).concat([1])),cw=w/S.length,R=rnd(3);
