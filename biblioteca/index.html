@@ -5,8 +5,8 @@
 <title>La Biblioteca</title>
 <meta name="theme-color" content="#e3e6eb">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="La Biblioteca">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="La Biblioteca">
 <meta property="og:description" content="Tus libros en repisas. Sube un PDF, léelo página por página o escúchalo.">
-<meta property="og:image" content="https://laplast20-lang.github.io/cuaderno-x3xnvt/biblioteca/vista.jpg">
+<meta property="og:image" content="https://laplast20-lang.github.io/cuaderno-x3xnvt/biblioteca/vista.jpg?v=2">
 <style>
 :root{--bg:#000000;--panel:#141516;--panel2:#1d1f21;--gold:#c9ccd2;--gold2:#8b9098;--text:#ececee;--mut:#9a9ea6;--line:#2c2e32;--bad:#e08a7a;--ok:#8fcf9f;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -757,7 +757,7 @@ const VISTAS={inicio:"#wall",proyectos:"#proy",carpetas:"#carp",calendario:"#cal
 let CUR="inicio";
 function renderSide(){
   const ini=(CFG.nombre||"U").trim().charAt(0).toUpperCase()||"U";
-  $("#side").innerHTML=`<div class="sl"><img src="icono-192.png" alt=""><span>Biblioteca</span></div>
+  $("#side").innerHTML=`<div class="sl"><img src="icono-192.png?v=2" alt=""><span>Biblioteca</span></div>
   <div class="sn-w">${NAV.map(([k,t])=>`<button class="sn ${CUR===k?"on":""}" data-t="${k}">${IC[k]}<span>${t}</span></button>`).join("")}</div>
   <div class="su"><div class="av" ${CFG.foto?`style="background-image:url('${CFG.foto}')"`:""}>${CFG.foto?"":esc(ini)}</div><b>${esc(CFG.nombre||"Usuario")}</b><button data-t="ajustes" aria-label="Ajustes">${IC.sliders}</button></div>`;
 }
