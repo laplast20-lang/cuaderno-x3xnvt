@@ -555,7 +555,7 @@ function pintarFicha(){
   const sinTexto=b.pages&&b.hasText===false;
   $("#dw").innerHTML=`<div class="dcov cvw">${cover(b)}</div>
    <h1>${esc(b.title)}</h1><div class="au">${esc(b.author||"Autor desconocido")}</div>
-   <div class="chips sans">${b.genre?`<span class="chip">${esc(b.genre)}</span>`:""}${b.year?`<span class="chip">${esc(b.year)}</span>`:""}${b.incluido?'<span class="chip">12 capítulos</span><span class="chip">🎧 Audiolibro</span>':(b.pages?`<span class="chip">${b.pages} páginas</span>`:"")}${b.demo?'<span class="chip">Ejemplo</span>':""}</div>
+   <div class="chips sans">${b.genre?`<span class="chip">${esc(b.genre)}</span>`:""}${b.year?`<span class="chip">${esc(b.year)}</span>`:""}${b.incluido?`<span class="chip">${INC[b.incluido]?.n||""} capítulos</span><span class="chip">🎧 Audiolibro</span>`:(b.pages?`<span class="chip">${b.pages} páginas</span>`:"")}${b.demo?'<span class="chip">Ejemplo</span>':""}</div>
    ${b.pages?`<div class="prog"><i style="width:${pct}%"></i></div>`:""}
    ${sinTexto?'<p class="warn">Este PDF parece ser un escaneo (imágenes sin texto). Se puede leer en modo Página, pero el audiolibro no funcionará.</p>':""}
    <div class="sec sans">De qué trata</div><div class="desc">${esc(b.desc||"Aún no hay una descripción. Toca Editar para escribirla.")}</div>
@@ -566,7 +566,7 @@ function pintarFicha(){
 $("#dw").addEventListener("click",e=>{
   const a=e.target.closest("button")?.dataset.a;if(!a)return;
   const inc=bk(D.id)?.incluido;
-  if(a==="pdf"){const l=document.createElement("a");l.href="libros/babilonia/libro.pdf";l.download="El-hombre-mas-rico-de-Babilonia.pdf";l.click();return}
+  if(a==="pdf"){const f=INC[inc];if(!f)return;const l=document.createElement("a");l.href="libros/"+f.dir+"/libro.pdf";l.download=f.pdf;l.click();return}
   if(a==="leer")inc?abrirLibro(D.id,false):abrirLector(D.id,false);
   if(a==="oir")inc?abrirLibro(D.id,true):abrirLector(D.id,true);
   if(a==="edit")abrirEditor(D.id);
@@ -574,7 +574,7 @@ $("#dw").addEventListener("click",e=>{
 });
 $("#dback").onclick=()=>{$("#detail").classList.remove("on");renderHome();if($("#zoom").classList.contains("on"))pintarZoom()};
 async function borrarLibro(id){
-  const b=bk(id);if(!confirm(`¿Borrar "${b.title}"? También se borra su PDF de este dispositivo.`))return;if(b.incluido)try{localStorage.setItem("bib-bab-del","1")}catch{}
+  const b=bk(id);if(!confirm(`¿Borrar "${b.title}"? También se borra su PDF de este dispositivo.`))return;if(b.incluido)try{const d=JSON.parse(localStorage.getItem("bib-inc-del")||"[]");d.push(b.incluido);localStorage.setItem("bib-inc-del",JSON.stringify(d))}catch{}
   await bDel(id);await fDel("pdf:"+id).catch(()=>{});await fDel("txt:"+id).catch(()=>{});
   S.books=S.books.filter(x=>x.id!==id);$("#detail").classList.remove("on");renderHome();if($("#zoom").classList.contains("on"))pintarZoom();toast("Libro borrado");
 }
@@ -869,7 +869,19 @@ function renderCal(){
 $("#cal").addEventListener("click",e=>{const c=e.target.closest("[data-c]")?.dataset.c;if(!c)return;CAL.m+=+c;if(CAL.m<0){CAL.m=11;CAL.y--}if(CAL.m>11){CAL.m=0;CAL.y++}renderCal()});
 
 /* ---------- LIBRO INCLUIDO: hojas + audiolibro + música ---------- */
-const LB={data:null,base:"libros/babilonia/",PG:[],CH:[],g:null,cur:0,busy:false,ch:0,follow:-1,key:"",bid:null,panel:""};
+const INC={
+ babilonia:{dir:"babilonia",title:"El hombre más rico de Babilonia",author:"George S. Clason",year:"1926",genre:"Finanzas",pdf:"El-hombre-mas-rico-de-Babilonia.pdf",n:12,rx:/hombre más rico de babilonia/i,
+  desc:"Parábolas ambientadas en la antigua Babilonia con las cinco leyes del oro: ahorrar una parte de lo que ganas, hacer trabajar tu dinero, protegerlo, invertir con consejo y no dejarte engañar. Versión incluida: traducción al español hecha de la edición original en inglés, con audiolibro por capítulos."},
+ cienciarico:{dir:"cienciarico",title:"La ciencia de hacerse rico",author:"Wallace D. Wattles",year:"1910",genre:"Finanzas",pdf:"La-ciencia-de-hacerse-rico.pdf",n:18,rx:/ciencia de hacerse rico/i,
+  desc:"Un clásico de 1910 sobre cómo pensar y actuar para prosperar: tener una imagen clara de lo que quieres, fe y propósito firmes, gratitud, y hacer cada día todo lo que puedas de la mejor manera. Versión incluida: traducción al español hecha de la edición original en inglés, con audiolibro por capítulos."},
+ hombrepiensa:{dir:"hombrepiensa",title:"Como un hombre piensa",author:"James Allen",year:"1903",genre:"Finanzas",pdf:"Como-un-hombre-piensa.pdf",n:8,rx:/como un hombre piensa/i,
+  desc:"Un breve clásico de 1903 sobre cómo los pensamientos moldean el carácter, la salud y las circunstancias de una vida, y sobre la serenidad como fruto de dominar la mente. Versión incluida: traducción al español hecha de la edición original en inglés, con audiolibro por capítulos."},
+ artedinero:{dir:"artedinero",title:"El arte de ganar dinero",author:"P. T. Barnum",year:"1880",genre:"Finanzas",pdf:"El-arte-de-ganar-dinero.pdf",n:6,rx:/arte de ganar dinero/i,
+  desc:"Las reglas de oro de P. T. Barnum para prosperar: elegir bien la vocación, evitar deudas, perseverar, ser metódico, anunciar el negocio, tratar bien al cliente y conservar la integridad. Versión incluida: traducción al español hecha de la edición original en inglés, con audiolibro por capítulos."},
+ acres:{dir:"acres",title:"Acres de diamantes",author:"Russell H. Conwell",year:"1890",genre:"Finanzas",pdf:"Acres-de-diamantes.pdf",n:6,rx:/acres de diamantes/i,
+  desc:"La célebre conferencia de Russell Conwell: la fortuna suele estar bajo tus pies, no en tierras lejanas. Contiene la historia de Ali Hafed, ejemplos de inventores y comerciantes, y la idea de que la grandeza empieza donde estás. Versión incluida: traducción al español hecha de la edición original en inglés (solo la conferencia), con audiolibro por capítulos."}
+};
+const LB={data:null,base:"libros/babilonia/",inc:"",PG:[],CH:[],g:null,cur:0,busy:false,ch:0,follow:-1,key:"",bid:null,panel:""};
 const AUDC={vv:1,vm:0.15,rate:1,mus:null,musOn:true};
 try{Object.assign(AUDC,JSON.parse(localStorage.getItem("bib-aud")||"{}"))}catch{}
 const saveAud=()=>{try{localStorage.setItem("bib-aud",JSON.stringify(AUDC))}catch{}};
@@ -967,7 +979,7 @@ function girar(dir){
     setTimeout(()=>{LB.cur=nuevo;LB.busy=false;pintar();marcarLectura()},650);
   }
 }
-async function cargarLibro(){if(!LB.data){const r=await fetch(LB.base+"libro.json");LB.data=await r.json()}return LB.data}
+async function cargarLibro(){if(!LB.data||LB.inc!==LB.want){LB.data=null;const r=await fetch(LB.base+"libro.json");LB.data=await r.json();LB.inc=LB.want}return LB.data}
 async function repaginar(keep){
   const old=keep?Math.max(LB.cur,0):0,oldCh=LB.PG.length?chOf(old):0,oldOff=LB.PG.length?(old-LB.CH[oldCh])/Math.max(1,((LB.CH[oldCh+1]??LB.PG.length)-LB.CH[oldCh])):0;
   LB.g=geom();LB.key=[LB.g.pw,LB.g.ph,LB.g.fs,LB.g.dos].join("x");
@@ -977,6 +989,8 @@ async function repaginar(keep){
 }
 async function abrirLibro(id,oir){
   LB.bid=id;const b=bk(id);
+  const inf=INC[b.incluido]||INC.babilonia;LB.want=b.incluido||"babilonia";LB.base="libros/"+inf.dir+"/";
+  if(!lba.paused)pausar();
   $("#libro").classList.add("on");$("#lbt").textContent=b.title;
   try{await cargarLibro()}catch{toast("No pude cargar el libro (¿sin conexión?)");$("#libro").classList.remove("on");return}
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -995,7 +1009,7 @@ function cargarCap(i,auto,t){
   lba.onloadedmetadata=()=>{if(t)try{lba.currentTime=Math.min(t,lba.duration-1)}catch{}$("#lbtd").textContent=mmss(lba.duration||c.dur)};
   $("#lbch").textContent=c.title;$("#lbtd").textContent=mmss(c.dur);$("#lbtc").textContent=mmss(t||0);$("#lbseek").value=0;
   if(auto)reproducir();
-  try{if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:c.title,artist:"George S. Clason",album:LB.data.titulo})}catch{}
+  try{if("mediaSession"in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:c.title,artist:(INC[LB.inc]?.author||""),album:LB.data.titulo})}catch{}
 }
 function reproducir(){audioCtx();lba.playbackRate=AUDC.rate;lba.play().then(()=>{$("#lbplay").textContent="⏸"}).catch(()=>toast("Toca ▶ para empezar"))}
 function pausar(){lba.pause();$("#lbplay").textContent="▶"}
@@ -1076,18 +1090,20 @@ $("#lbmf").onchange=async e=>{
   pintarMus();
 };
 $("#lbcap").onclick=()=>panel("cap");$("#lbmus").onclick=()=>panel("mus");
-/* --- libro incluido en la estantería --- */
-async function asegurarBabilonia(){
-  let b=S.books.find(x=>x.incluido==="babilonia");
-  if(!b){
-    if(localStorage.getItem("bib-bab-del"))return;
-    b=S.books.find(x=>!x.pages&&/hombre más rico de babilonia/i.test(x.title));
-    const sh=S.shelves.find(s=>/finanzas/i.test(s.name))||S.shelves[0];
-    if(!b){b={id:uid(),shelf:sh.id,added:Date.now(),lastPage:1};S.books.push(b)}
+/* --- libros incluidos en la estantería --- */
+async function asegurarIncluidos(){
+  let del=[];try{del=JSON.parse(localStorage.getItem("bib-inc-del")||"[]");if(localStorage.getItem("bib-bab-del")&&!del.includes("babilonia"))del.push("babilonia")}catch{}
+  for(const [k,f] of Object.entries(INC)){
+    let b=S.books.find(x=>x.incluido===k);
+    if(!b){
+      if(del.includes(k))continue;
+      b=S.books.find(x=>!x.pages&&!x.incluido&&f.rx.test(x.title));
+      const sh=S.shelves.find(s=>/finanzas/i.test(s.name))||S.shelves[0];
+      if(!b){b={id:uid(),shelf:sh.id,added:Date.now(),lastPage:1};S.books.push(b)}
+    }
+    Object.assign(b,{incluido:k,demo:false,title:f.title,author:f.author,year:f.year,genre:f.genre,pages:0,desc:f.desc});
+    await bPut(b);
   }
-  Object.assign(b,{incluido:"babilonia",demo:false,title:"El hombre más rico de Babilonia",author:"George S. Clason",year:"1926",genre:"Finanzas",pages:0,
-    desc:"Parábolas ambientadas en la antigua Babilonia con las cinco leyes del oro: ahorrar una parte de lo que ganas, hacer trabajar tu dinero, protegerlo, invertir con consejo y no dejarte engañar. Versión incluida: traducción al español hecha de la edición original en inglés, con audiolibro por capítulos."});
-  await bPut(b);
 }
 
 /* ---------- arranque ---------- */
@@ -1099,7 +1115,7 @@ if(!CFG.portada){$("#portada").style.display="none"}
     if(!(await fGet("sembrado")))await sembrar();
     else{S.shelves=(await fGet("repisas"))||[];S.books=(await bAll()).sort((a,b)=>(a.added||0)-(b.added||0))}
     if(!S.shelves.length){S.shelves=[{id:"r1",name:"Mi lectura"}];await saveShelves()}
-    await asegurarBabilonia();
+    await asegurarIncluidos();
   }catch(err){console.error(err);toast("No pude abrir el almacenamiento de este navegador")}
   renderHome();renderSide();
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
