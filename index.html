@@ -560,6 +560,7 @@ body::before{background:radial-gradient(90% 45% at 85% 0%,rgba(122,80,116,.55) 0
 .ofun .col span{font-size:.72rem;color:#C9C9D0;white-space:nowrap}
 .opie{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--ol);margin:0 -16px;padding:16px 16px 4px}
 .opie svg{width:190px;height:190px;flex:none}
+.oleg .otit{display:block;font-size:17px;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid var(--ol)}
 .oleg{flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px}
 .oleg div{display:grid;grid-template-columns:12px minmax(0,1fr) 48px auto;gap:10px;align-items:center;font-size:.84rem}
 .oleg i{width:10px;height:10px;border-radius:2px}
@@ -2045,13 +2046,13 @@ html.bn .x{border-color:#3A3A40;color:#fff}
         g4.map(function(c,i){return'<div class="col" data-q="'+c.c+'" style="left:'+(i/n*100)+'%;width:'+(100/n)+'%"><b class="num">'+money(c.v)+'</b><i>'+Math.round(c.v/totG*100)+'%</i><span>'+c.n+'</span></div>'}).join("");
       // torta: a dónde va el dinero
       var aho=Math.max(r.ah,0),libre=Math.max(sal-r.out-aho,0),base=Math.max(sal,r.out+aho)||1;
-      var sl=cats.filter(function(c){return c.v>0}).map(function(c){return{n:c.n,v:c.v,q:c.c}}).concat([{n:"Ahorro",v:aho,ah:1,q:"ahorro"},{n:"Te queda libre",v:libre}]).filter(function(c){return c.v>0});
+      var sl=cats.filter(function(c){return c.v>0}).map(function(c){return{n:c.n,v:c.v,q:c.c}}).concat([{n:"Ahorro",v:aho,ah:1,q:"ahorro"},{n:"Descuadre de caja",v:libre}]).filter(function(c){return c.v>0});
       var COL=["#E5E5EA","#B9B9C0","#8A8A93","#6A6A73","#4E4E56","#34D399","#3A3A42"],ang=-Math.PI/2,R=80,cx=85,cy=85,defs="",sv2="";
-      sl.forEach(function(c,i){var col=c.ah?"#34D399":c.n==="Te queda libre"?"#5A5A63":COL[Math.min(i,4)];c.col=col;var a2=ang+c.v/base*Math.PI*2,lg=a2-ang>Math.PI?1:0,id="hp"+i,rot=[0,45,90,135,20,60,110][i%7];
+      sl.forEach(function(c,i){var col=c.ah?"#34D399":c.n==="Descuadre de caja"?"#5A5A63":COL[Math.min(i,4)];c.col=col;var a2=ang+c.v/base*Math.PI*2,lg=a2-ang>Math.PI?1:0,id="hp"+i,rot=[0,45,90,135,20,60,110][i%7];
         defs+='<pattern id="'+id+'" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate('+rot+')"><rect width="5" height="5" fill="'+col+'" fill-opacity=".16"/><line x1="0" y1="0" x2="0" y2="5" stroke="'+col+'" stroke-width="2.2"/></pattern>';
         sv2+=(sl.length===1?'<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="url(#'+id+')"/>':'<path d="M'+cx+','+cy+' L'+(cx+R*Math.cos(ang))+','+(cy+R*Math.sin(ang))+' A'+R+','+R+' 0 '+lg+' 1 '+(cx+R*Math.cos(a2))+','+(cy+R*Math.sin(a2))+' Z" fill="url(#'+id+')" stroke="#0D0D10" stroke-width="2"/>');ang=a2});
       $("oPieK").textContent=money(sal);var ahp=rp.ah>0?Math.round((r.ah-rp.ah)/rp.ah*1000)/10:0;$("oPieCh").textContent=(ahp>=0?"↑ +":"↓ ")+pc(Math.abs(ahp));$("oPieCh").className=ahp<0?"mal":"";
-      $("oPie").innerHTML='<svg viewBox="0 0 170 170"><defs>'+defs+'</defs>'+sv2+'</svg><div class="oleg">'+sl.map(function(c){return'<div'+(c.q?' data-q="'+c.q+'"':'')+'><i style="background:'+c.col+'"></i><span>'+c.n+'</span><span class="p num">'+pc(c.v/base*100)+'</span><span class="m num">'+money(c.v)+'</span></div>'}).join("")+'</div>';
+      $("oPie").innerHTML='<svg viewBox="0 0 170 170"><defs>'+defs+'</defs>'+sv2+'</svg><div class="oleg"><strong class="otit">Arqueo de caja</strong>'+sl.map(function(c){return'<div'+(c.q?' data-q="'+c.q+'"':'')+'><i style="background:'+c.col+'"></i><span>'+c.n+'</span><span class="p num">'+pc(c.v/base*100)+'</span><span class="m num">'+money(c.v)+'</span></div>'}).join("")+'</div>';
       // lista de mayor a menor
       $("oLst").innerHTML=cats.map(function(c){return'<div class="r" data-q="'+c.c+'"><div><span>'+c.n+'</span><b class="num">'+money(c.v)+'</b></div><div class="bar"><i style="width:'+(c.v/Math.max(cats[0].v,1)*100)+'%"></i></div></div>'}).join("");
       // ahorro total
