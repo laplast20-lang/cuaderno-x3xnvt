@@ -373,6 +373,23 @@ html.claro{--bg:#eceff3;--panel:#ffffff;--panel2:#f2f4f7;--gold:#1f2430;--gold2:
 #agh .pi{display:flex;justify-content:space-between;align-items:center;padding:0 16px calc(20px + var(--sb));font-size:14px;color:var(--fs)}
 .agfo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.agfo button{aspect-ratio:3/4;border-radius:12px;position:relative;overflow:hidden;border:1px solid var(--line);font-size:12px;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding:0}.agfo button span{position:relative;width:100%;padding:14px 2px 6px;background:linear-gradient(transparent,rgba(0,0,0,.72))}.agfo button[aria-pressed=true]{outline:3px solid #2f9e6d;outline-offset:2px}.agfo .sub{background:var(--panel);color:var(--text);border-style:dashed;flex-direction:column;align-items:center;justify-content:center;gap:2px}.agfo .sub b{font-size:24px;font-weight:400;line-height:1}
 #agh .cla .me>div{background:#f6f0e0;box-shadow:0 0 22px 20px #f6f0e0}
+/* MIS APUNTES: carpetas con portada */
+.agtab{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);margin:2px 0 14px}.agtab button{flex:1;padding:11px 4px;border-radius:10px;font-size:14px;color:var(--mut)}.agtab button[aria-pressed=true]{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.apg{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:16px 14px}
+.apc{position:relative;aspect-ratio:3/4;border-radius:5px 14px 14px 5px;overflow:hidden;text-align:left;box-shadow:0 10px 18px rgba(20,28,45,.28);display:flex;flex-direction:column;justify-content:flex-end;width:100%;padding:0}
+.apc::after{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,255,255,.2) 55%,rgba(0,0,0,.2));pointer-events:none}
+.apc>span{position:relative;display:block;padding:46px 12px 12px 24px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.78));text-shadow:0 1px 6px rgba(0,0,0,.6)}.apc b{display:block;font:400 19px/1.2 Georgia,serif;overflow-wrap:anywhere}.apc em{display:block;margin-top:4px;font-style:normal;font-size:13px}
+.apc.nu{align-items:center;justify-content:center;gap:6px;border:1.5px dashed var(--mut);box-shadow:none;color:var(--text);font-size:14px;text-align:center}.apc.nu::after{content:none}.apc.nu i{font-style:normal;font-size:32px;line-height:1}
+.api{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}.api b{display:block;font:400 18px/1.35 Georgia,serif;overflow-wrap:anywhere}.api p{margin:5px 0 0;font-size:14.5px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.api small{display:block;margin-top:8px;font-size:12.5px;color:var(--mut)}
+#apv{z-index:41;transform:translateY(40px);font-family:-apple-system,"Segoe UI",Roboto,sans-serif}#apv.on{transform:none}
+#apv .cab{position:relative;min-height:calc(228px + var(--st));display:flex;flex-direction:column;justify-content:space-between;color:var(--fc)}#apv .cab>*{position:relative}
+#apv .ba,#apn .ba{display:flex;gap:10px;align-items:center;padding:calc(14px + var(--st)) 16px 0}#apv .ba span,#apn .ba span{flex:1}#apv .cab .ib{width:46px;height:46px;background:rgba(15,17,22,.5);border-color:rgba(255,255,255,.5);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#apv .cab .ib.w{width:auto;border-radius:99px;padding:0 18px;font-size:15px}
+#apv h2{margin:0;font:400 32px/1.15 Georgia,serif;overflow-wrap:anywhere}#apv .osc h2{text-shadow:0 2px 14px rgba(0,0,0,.7)}#apv .ti{padding:20px 20px 18px}#apv .ti em{display:block;margin-top:5px;font-style:normal;font-size:14px;color:var(--fs)}
+#apv .cu{max-width:720px;margin:0 auto;padding:18px 16px calc(40px + var(--sb))}#apv .agn{width:100%;padding:14px;margin-bottom:16px}
+#apn{z-index:43;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--panel)}#apn .ba{padding-bottom:8px}#apn .ba small{color:var(--mut);font-size:13px}#apn .ib.w{width:auto;border-radius:99px;padding:0 20px;font-size:15px;font-weight:600;background:var(--gold);color:var(--bg)}
+#apn .es{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;padding:8px 20px 0}#apti{resize:none;overflow:hidden;flex:none;border:0;background:none;font:400 27px/1.25 Georgia,serif;padding:6px 0 10px;width:100%;outline:none}
+#aptx{flex:1;min-height:0;border:0;resize:none;outline:none;font-size:18px;line-height:32px;padding:0 0 20px;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px) local}
+#apn .pi{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px calc(12px + var(--sb));border-top:1px solid var(--line);font-size:14px}#apn .pi select{padding:10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);max-width:46vw;font-size:15px}#apn .pi button{color:var(--bad);padding:12px}
 </style></head><body>
 
 <!-- PORTADA -->
@@ -422,7 +439,7 @@ html.claro{--bg:#eceff3;--panel:#ffffff;--panel2:#f2f4f7;--gold:#1f2430;--gold2:
 <div id="edit" class="ov"><button class="ib back sans" id="eback">←</button><div class="fw" id="fw"></div></div>
 
 <!-- MI AGENDA: HOJA Y ANOTAR -->
-<div id="agh" class="ov"></div><input type="file" id="fag" accept="image/*" hidden>
+<div id="apv" class="ov"></div><div id="apn" class="ov"></div><div id="agh" class="ov"></div><input type="file" id="fag" accept="image/*" hidden>
 <div id="agf" class="ov"><button class="ib back sans" id="agback" aria-label="Volver">←</button><div class="fw" id="agw"></div></div>
 
 <!-- LECTOR -->
@@ -1157,15 +1174,16 @@ const llano=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"
 const FONDOS=[["papel","Papel"],["nubes","Nubes"],["montanas","Montañas"],["biblioteca","Biblioteca"],["noche","Noche"],["mar","Mar"]],agURL={};
 /* fondo de cada anotación: uno de la lista o una foto propia ("foto:<clave>", guardada con los archivos) */
 const agFo=f=>{f=String(f||"papel");if(f.startsWith("foto:")){const u=agURL[f.slice(5)];return{c:"fo osc",s:u?`style="background-image:url('${u}')"`:""}}const k=FONDOS.some(x=>x[0]===f)?f:"papel";return{c:`fo fo-${k} ${k==="papel"?"cla":"osc"}`,s:""}};
-async function agFotos(){let n=0;for(const x of AG.l){const f=String(x.fondo||"");if(!f.startsWith("foto:")||agURL[f.slice(5)])continue;try{const b=await fGet(f.slice(5));if(b){agURL[f.slice(5)]=URL.createObjectURL(b);n++}}catch{}}if(n&&CUR==="agenda"){renderAg();if(AG.ver)agHoja(AG.ver)}}
+async function agFotos(){let n=0;for(const x of [...AG.l,...AP.c]){const f=String(x.fondo||x.fo||"");if(!f.startsWith("foto:")||agURL[f.slice(5)])continue;try{const b=await fGet(f.slice(5));if(b){agURL[f.slice(5)]=URL.createObjectURL(b);n++}}catch{}}if(n&&CUR==="agenda"){renderAg();if(AG.ver)agHoja(AG.ver);if(AP.ver)apAbre(AP.ver)}}
 const agDe=x=>[x.autor,x.libro&&(x.libro+(x.pag?", pág. "+x.pag:""))].filter(Boolean).join(" · ");
 function agLista(){
   const q=llano(AG.q),l=AG.l.filter(x=>(AG.f==="todas"||(AG.f==="fav"?x.fav:x.tipo===AG.f))&&(!q||llano([x.texto,x.autor,x.libro,x.nota].join(" ")).includes(q))).sort((a,b)=>b.t-a.t);
   $("#agl").innerHTML=l.length?l.map(x=>`<div class="agi"><span class="mf ${agFo(x.fondo).c.replace(" osc","").replace(" cla","")}" ${agFo(x.fondo).s}></span><button class="ab" data-e="${esc(x.id)}"><b>${esc(x.texto)}</b><span>${x.tipo==="refran"?"Refrán":"Frase"}${agDe(x)?" · "+esc(agDe(x)):""}</span>${x.nota?`<i>${esc(x.nota)}</i>`:""}</button><button class="es" data-s="${esc(x.id)}" aria-pressed="${!!x.fav}" aria-label="Favorita">${x.fav?"★":"☆"}</button></div>`).join(""):`<div class="vacio">${AG.l.length?"No encontré ninguna con ese filtro.":"Tu agenda está vacía. Anota tu primer refrán o la frase de un libro que estés leyendo."}</div>`;
 }
 function renderAg(){
+  if(AG.tab==="apuntes"){renderAp();return}
   const h=new Date(),dia=Math.floor((h-h.getTimezoneOffset()*6e4)/864e5),x=AG.l.length?AG.l[(dia+AG.d)%AG.l.length]:null,n=k=>AG.l.filter(x=>k==="fav"?x.fav:x.tipo===k).length;
-  $("#agen").innerHTML=`${x?`<div class="hoja ${agFo(x.fondo).c}" ${agFo(x.fondo).s} data-h="${esc(x.id)}"><small>Para hoy${AG.l.length>1?'<button data-o aria-label="Mostrar otra">↻</button>':""}</small><p class="tx">${esc(x.texto)}</p><em>${esc(agDe(x)||(x.tipo==="refran"?"Refrán popular":"Mi agenda"))}</em></div>`:""}
+  $("#agen").innerHTML=`${agTabs()}${x?`<div class="hoja ${agFo(x.fondo).c}" ${agFo(x.fondo).s} data-h="${esc(x.id)}"><small>Para hoy${AG.l.length>1?'<button data-o aria-label="Mostrar otra">↻</button>':""}</small><p class="tx">${esc(x.texto)}</p><em>${esc(agDe(x)||(x.tipo==="refran"?"Refrán popular":"Mi agenda"))}</em></div>`:""}
   <div class="agt"><input type="search" id="agq" placeholder="Buscar" aria-label="Buscar en mi agenda" value="${esc(AG.q)}"><button data-n>+ Anotar</button></div>
   <div class="agc">${[["todas","Todas "+AG.l.length],["refran","Refranes "+n("refran")],["frase","Frases "+n("frase")],["fav","★ "+n("fav")]].map(([k,t])=>`<button data-k="${k}" aria-pressed="${AG.f===k}">${t}</button>`).join("")}</div><div id="agl"></div>`;
   agLista();agFotos();
@@ -1186,7 +1204,7 @@ function agPinta(){const f=AG.fo,p=f.startsWith("foto:");$("#agfo").innerHTML=FO
 $("#fag").onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>toast("No pude abrir esa foto");
   i.onload=()=>{const z=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(async b=>{const k="agf-"+uid();try{await fPut(k,b)}catch{toast("No pude guardar la foto: falta espacio");return}agURL[k]=URL.createObjectURL(b);AG.fo="foto:"+k;agPinta()},"image/jpeg",.84)};i.src=u};
 function agForm(x){
-  AG.ed=x||null;AG.fo=x&&x.fondo||"papel";AG.tipo=x?x.tipo:AG.f==="frase"?"frase":"refran";x=x||{};
+  AG.modo="";AG.ed=x||null;AG.fo=x&&x.fondo||"papel";AG.tipo=x?x.tipo:AG.f==="frase"?"frase":"refran";x=x||{};
   const tit=[...new Set(S.books.map(b=>b.title))].sort((a,b)=>a.localeCompare(b,"es"));
   $("#agw").innerHTML=`<h2>${AG.ed?"Editar":"Anotar en mi agenda"}</h2><div class="segw" id="agti">${[["refran","Refrán"],["frase","Frase"]].map(([k,t])=>`<button type="button" data-v="${k}" class="${AG.tipo===k?"on":""}">${t}</button>`).join("")}</div>
   <label for="agx">Texto</label><textarea id="agx" maxlength="1500" placeholder="Escribe aquí…">${esc(x.texto)}</textarea>
@@ -1199,10 +1217,10 @@ function agForm(x){
 }
 const agCierra=()=>{$("#agf").classList.remove("on");if(CUR==="agenda")renderAg();if(AG.ver)agHoja(AG.ver)};
 $("#agen").addEventListener("click",e=>{const b=e.target.closest("button,[data-h]");if(!b)return;const d=b.dataset;
-  if(d.h)agHoja(AG.l.find(x=>x.id===d.h));else if("n"in d)agForm();else if("o"in d){AG.d++;renderAg()}else if(d.k){AG.f=d.k;renderAg()}
+  if(AG.tab==="apuntes"||d.tab)return;if(d.h)agHoja(AG.l.find(x=>x.id===d.h));else if("n"in d)agForm();else if("o"in d){AG.d++;renderAg()}else if(d.k){AG.f=d.k;renderAg()}
   else if(d.e)agHoja(AG.l.find(x=>x.id===d.e));else if(d.s){const x=AG.l.find(x=>x.id===d.s);x.fav=!x.fav;x.m=Date.now();guardarAg();renderAg()}});
 $("#agen").addEventListener("input",e=>{if(e.target.id==="agq"){AG.q=e.target.value;agLista()}});
-$("#agback").onclick=()=>{const v=$("#agx").value.trim();if(v!==(AG.ed?AG.ed.texto:"")&&!confirm("¿Salir sin guardar?"))return;agCierra()};
+$("#agback").onclick=()=>{if(AG.modo==="carpeta"){apSale();return}const v=$("#agx").value.trim();if(v!==(AG.ed?AG.ed.texto:"")&&!confirm("¿Salir sin guardar?"))return;agCierra()};
 $("#agw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.f){AG.fo=b.dataset.f;agPinta();return}if("sub"in b.dataset){$("#fag").value="";$("#fag").click();return}
   if(b.dataset.v){AG.tipo=b.dataset.v;for(const x of $("#agti").children)x.classList.toggle("on",x===b);return}
@@ -1210,6 +1228,35 @@ $("#agw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
     const x=AG.ed||{id:uid(),t:Date.now()};Object.assign(x,{tipo:AG.tipo,texto,autor:v("#aga"),libro:v("#agb"),pag:v("#agp"),nota:v("#agr"),fondo:AG.fo,m:Date.now()});if(!AG.ed){AG.l.push(x);AG.f="todas";AG.q=""}
     if(guardarAg()){const nv=!AG.ed;agCierra();if(nv)agHoja(x);toast("Guardado en tu agenda ✓")}return}
   if(b.id==="agd"){if(!confirm("¿Borrar esta anotación?"))return;AG.l=AG.l.filter(x=>x!==AG.ed);guardarAg();AG.ver=null;$("#agh").classList.remove("on");agCierra();toast("Anotación borrada")}});
+
+/* ---------- mis apuntes: carpetas con portada ---------- */
+const AP={c:[],n:[],q:"",ver:null,nota:null,ed:null};
+try{const a=JSON.parse(localStorage.getItem("bib-apuntes")||"{}");if(Array.isArray(a.c))AP.c=a.c.filter(x=>x&&x.id);if(Array.isArray(a.n))AP.n=a.n.filter(x=>x&&x.id)}catch{}
+const guardarAp=()=>{try{localStorage.setItem("bib-apuntes",JSON.stringify({c:AP.c,n:AP.n}));return true}catch{toast("No pude guardar: falta espacio");return false}};
+const apDe=c=>AP.n.filter(x=>x.c===c.id).sort((a,b)=>(b.m||0)-(a.m||0)),apNum=n=>n+(n===1?" apunte":" apuntes");
+const apFila=(x,con)=>{const c=con&&AP.c.find(y=>y.id===x.c);return `<button class="api" data-n="${esc(x.id)}"><b>${esc(x.ti||"Sin título")}</b>${x.tx?`<p>${esc(x.tx.slice(0,220))}</p>`:""}<small>${c?esc(c.n)+" · ":""}${new Date(x.m||x.t).toLocaleDateString("es-CL",{day:"numeric",month:"short",year:"numeric"})}</small></button>`};
+const agTabs=()=>`<div class="agtab"><button data-tab="frases" aria-pressed="${AG.tab!=="apuntes"}">Frases</button><button data-tab="apuntes" aria-pressed="${AG.tab==="apuntes"}">Mis apuntes</button></div>`;
+function renderAp(){$("#agen").innerHTML=agTabs()+(AP.n.length?`<div class="agt"><input type="search" id="apq" placeholder="Buscar en mis apuntes" aria-label="Buscar en mis apuntes" value="${esc(AP.q)}"></div>`:"")+'<div id="apl"></div>';apLista();agFotos()}
+function apLista(){const q=llano(AP.q.trim());if(q){const l=AP.n.filter(x=>llano(x.ti+" "+x.tx).includes(q)).sort((a,b)=>b.m-a.m);$("#apl").innerHTML=l.map(x=>apFila(x,true)).join("")||'<div class="vacio">No encontré ningún apunte con eso.</div>';return}
+  $("#apl").innerHTML=`<div class="apg">${AP.c.slice().sort((a,b)=>a.t-b.t).map(c=>`<button class="apc ${agFo(c.fo).c.replace(" osc","").replace(" cla","")}" ${agFo(c.fo).s} data-c="${esc(c.id)}"><span><b>${esc(c.n)}</b><em>${apNum(apDe(c).length)}</em></span></button>`).join("")}<button class="apc nu" data-nc><i>+</i>Nueva carpeta</button></div>`}
+function apAbre(c){AP.ver=c;const f=agFo(c.fo),l=apDe(c);$("#apv").innerHTML=`<div class="cab ${f.c}" ${f.s}><div class="ba"><button class="ib" data-x aria-label="Volver">←</button><span></span><button class="ib w" data-ec>Editar</button></div><div class="ti"><h2>${esc(c.n)}</h2><em>${apNum(l.length)}</em></div></div><div class="cu"><button class="agn" data-nn>+ Nuevo apunte</button>${l.map(x=>apFila(x)).join("")||'<div class="vacio">Esta carpeta está vacía. Escribe tu primer apunte.</div>'}</div>`;$("#apv").classList.add("on")}
+function apCarpeta(c){AP.ed=c||null;AG.modo="carpeta";AG.fo=c&&c.fo||"nubes";
+  $("#agw").innerHTML=`<h2>${c?"Editar carpeta":"Nueva carpeta"}</h2><label for="apnm">Nombre</label><input type="text" id="apnm" maxlength="40" value="${esc(c&&c.n)}" placeholder="Ej.: Negocios"><label>Portada</label><div class="agfo" id="agfo"></div><button class="btn gold save" id="apg">Guardar</button>${c?'<button class="bor" id="apd">Borrar carpeta</button>':""}`;
+  agPinta();$("#agf").classList.add("on");$("#agf").scrollTop=0}
+const apSale=()=>{$("#agf").classList.remove("on");AG.modo="";renderAg();if(AP.ver)apAbre(AP.ver)};
+function apNota(x){AP.nota=x;AP.base=[x.ti||"",x.tx||"",x.c].join("\u0001");$("#apn").innerHTML=`<div class="ba"><button class="ib" data-x aria-label="Volver">←</button><span></span><small id="aps" role="status"></small><button class="ib w" data-x>Listo</button></div><div class="es"><textarea id="apti" rows="1" maxlength="120" placeholder="Título" aria-label="Título">${esc(x.ti)}</textarea><textarea id="aptx" placeholder="Escribe aquí tus apuntes…" aria-label="Apunte">${esc(x.tx)}</textarea></div><div class="pi"><select id="apmv" aria-label="Carpeta">${AP.c.map(c=>`<option value="${esc(c.id)}" ${c.id===x.c?"selected":""}>${esc(c.n)}</option>`).join("")}</select><button data-bn>Borrar</button></div>`;$("#apn").classList.add("on");apAlto();if(!x.ti&&!x.tx)$("#apti").focus()}
+const apAlto=()=>{const t=$("#apti");if(/\n/.test(t.value)){t.value=t.value.replace(/\n+/g," ");$("#aptx").focus()}t.style.height="auto";t.style.height=t.scrollHeight+"px"};
+let apT=null;function apGuarda(){clearTimeout(apT);apT=null;const x=AP.nota;if(!x)return;const ti=$("#apti").value.trim(),tx=$("#aptx").value.replace(/\s+$/,""),c=$("#apmv").value;const ba=[ti,tx,c].join("\u0001");if(ba===AP.base)return;AP.base=ba;Object.assign(x,{ti,tx,c,m:Date.now()});if(!AP.n.includes(x)){if(!ti&&!tx)return;AP.n.push(x)}if(guardarAp())$("#aps").textContent="Guardado ✓"}
+function apCierra(){apGuarda();const x=AP.nota;AP.nota=null;if(x&&!x.ti&&!x.tx&&AP.n.includes(x)){AP.n=AP.n.filter(y=>y!==x);guardarAp()}$("#apn").classList.remove("on");if(AP.ver)apAbre(AP.ver);if(CUR==="agenda")renderAg()}
+$("#agen").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.tab){AG.tab=d.tab;renderAg()}else if(d.c)apAbre(AP.c.find(c=>c.id===d.c));else if("nc"in d)apCarpeta();else if(d.n&&AG.tab==="apuntes")apNota(AP.n.find(x=>x.id===d.n))});
+$("#agen").addEventListener("input",e=>{if(e.target.id==="apq"){AP.q=e.target.value;apLista()}});
+$("#apv").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if("x"in d){AP.ver=null;$("#apv").classList.remove("on");renderAg()}else if("ec"in d)apCarpeta(AP.ver);else if("nn"in d)apNota({id:uid(),c:AP.ver.id,ti:"",tx:"",t:Date.now(),m:Date.now()});else if(d.n)apNota(AP.n.find(x=>x.id===d.n))});
+$("#apn").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if("x"in b.dataset)apCierra();else if("bn"in b.dataset){if(!confirm("¿Borrar este apunte?"))return;clearTimeout(apT);const x=AP.nota;AP.nota=null;AP.n=AP.n.filter(y=>y!==x);guardarAp();apCierra();toast("Apunte borrado")}});
+$("#apn").addEventListener("input",e=>{if(e.target.id==="apti")apAlto();$("#aps").textContent="";clearTimeout(apT);apT=setTimeout(apGuarda,700)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)apGuarda()});window.addEventListener("pagehide",apGuarda);
+$("#agw").addEventListener("click",e=>{const i=e.target.id;
+  if(i==="apg"){const n=$("#apnm").value.trim();if(!n){toast("Ponle un nombre a la carpeta");$("#apnm").focus();return}const c=AP.ed||{id:uid(),t:Date.now()};Object.assign(c,{n,fo:AG.fo,m:Date.now()});const nv=!AP.ed;if(nv)AP.c.push(c);if(guardarAp()){if(nv)AP.ver=c;apSale();toast(nv?"Carpeta creada ✓":"Guardado ✓")}}
+  if(i==="apd"){const c=AP.ed,k=apDe(c).length;if(!confirm(`¿Borrar la carpeta "${c.n}"?${k?` También se borrará lo que tiene adentro: ${apNum(k)}.`:""}`))return;AP.n=AP.n.filter(x=>x.c!==c.id);AP.c=AP.c.filter(x=>x!==c);guardarAp();AP.ver=null;$("#apv").classList.remove("on");apSale();toast("Carpeta borrada")}});
 
 /* ---------- mi nube: la biblioteca igual en todos los aparatos ----------
    Cada cosa (repisa, libro, frase, día leído) lleva su fecha de cambio; al juntar dos aparatos gana el cambio más nuevo
@@ -1233,6 +1280,7 @@ async function nbPiezas(){
     if(!b.incluido&&b.pages){const k="pdf:"+b.id;if(!fh[k]){if(b.pdfW)v.pdf=b.pdfW;else{const buf=await fGet(k);if(buf){fh[k]=await nbSha(buf);NB.tam=NB.tam||{};NB.tam[fh[k]]=buf.byteLength}}}if(fh[k])v.pdf=fh[k]}
     P[b.incluido?"i:"+b.incluido:"b:"+b.id]=v}
   for(const x of AG.l){const v={...x};delete v.id;delete v.m;P["a:"+x.id]=v}
+  for(const [t,l] of [["f:",AP.c],["n:",AP.n]])for(const x of l){const v={...x};delete v.id;P[t+x.id]=v}
   for(const d of LECT)P["l:"+d]=1;
   if((CFG.nombre&&CFG.nombre!=="Usuario")||CFG.foto)P["c:perfil"]={n:CFG.nombre,f:CFG.foto};
   if(!S.books.some(b=>b.demo))P["x:demos"]=1;
@@ -1241,19 +1289,19 @@ async function nbPiezas(){
 const NBDEF={"s:r1":["Clásicos","Mi lectura"],"s:r2":["Finanzas y negocios"],"s:r3":["Mi lectura"]};
 const nbVirgen=(k,v)=>k in NBDEF?NBDEF[k].includes(v.n):k.startsWith("i:")&&!v.cov&&(v.lastPage||1)<=1&&!(v.lbPage>0)&&!v.lastCh&&!(v.lastT>5);
 async function nbEstado(){
-  const sh=NB.sh,P=await nbPiezas(),ya=Date.now(),pri=!sh.ok,agOK=localStorage.getItem("bib-agenda")!==null;
+  const sh=NB.sh,P=await nbPiezas(),ya=Date.now(),pri=!sh.ok,agOK=localStorage.getItem("bib-agenda")!==null,apOK=localStorage.getItem("bib-apuntes")!==null;
   for(const k in P){const h=nbH(nbEst(P[k])),a=sh.i[k];if(!a||a.d)sh.i[k]={h,m:pri?(nbVirgen(k,P[k])?1:2):Math.max(ya,(a?a.m:0)+1)};else if(a.h!==h)sh.i[k]={h,m:Math.max(ya,a.m+1)}}
-  for(const k in sh.i){const a=sh.i[k];if(a.d||k in P)continue;if(/^[lcx]:/.test(k)||(k[0]==="a"&&!agOK))continue;sh.i[k]={d:1,m:Math.max(ya,a.m+1)}}
+  for(const k in sh.i){const a=sh.i[k];if(a.d||k in P)continue;if(/^[lcx]:/.test(k)||(k[0]==="a"&&!agOK)||(/^[fn]:/.test(k)&&!apOK))continue;sh.i[k]={d:1,m:Math.max(ya,a.m+1)}}
   if(pri){for(const k in NBDEF)if(!(k in P))sh.i[k]={d:1,m:2};for(const k of nbLista("bib-inc-del"))if(!("i:"+k in P))sh.i["i:"+k]={d:1,m:2}}
   const E={};for(const k in sh.i){const a=sh.i[k];if(a.d)E[k]={m:a.m,d:1};else if(k in P)E[k]={m:a.m,v:P[k]}}return E;
 }
 const nbAvance=v=>(v&&typeof v==="object")?(v.lastPage||0)+(v.lbPage||0)+(v.lastCh||0)*1000:0;
 function nbGana(a,b){if(!a)return b;if(!b)return a;if(a.m!==b.m)return a.m>b.m?a:b;if(!!a.d!==!!b.d)return a.d?b:a;if(a.d)return a;const x=nbAvance(a.v),y=nbAvance(b.v);if(x!==y)return x>y?a:b;return nbEst(a.v)>=nbEst(b.v)?a:b}
 const nbJunta=(A,B)=>{const M={};for(const k of new Set([...Object.keys(A),...Object.keys(B)]))M[k]=nbGana(A[k],B[k]);return M};
-const nbValido=o=>{const E={};if(o&&o.app==="biblioteca"&&o.i&&typeof o.i==="object")for(const k in o.i){const x=o.i[k];if(/^[sbialcx]:[\w:-]{1,60}$/.test(k)&&x&&Number.isFinite(x.m)&&(x.d===1||x.v!==undefined))E[k]=x.d?{m:x.m,d:1}:{m:x.m,v:x.v}}return E};
+const nbValido=o=>{const E={};if(o&&o.app==="biblioteca"&&o.i&&typeof o.i==="object")for(const k in o.i){const x=o.i[k];if(/^[sbialcxfn]:[\w:-]{1,60}$/.test(k)&&x&&Number.isFinite(x.m)&&(x.d===1||x.v!==undefined))E[k]=x.d?{m:x.m,d:1}:{m:x.m,v:x.v}}return E};
 /* trae al aparato lo que ganó en la nube */
 async function nbAplica(M,L){
-  const ks=Object.keys(M).filter(k=>!L[k]||nbEst(L[k])!==nbEst(M[k]));if(!ks.length)return false;let rep=false,ag=false,cf=false,le=false;
+  const ks=Object.keys(M).filter(k=>!L[k]||nbEst(L[k])!==nbEst(M[k]));if(!ks.length)return false;let rep=false,ap=false,ag=false,cf=false,le=false;
   for(const k of ks.sort((a,b)=>(a[0]==="s"?0:1)-(b[0]==="s"?0:1))){const t=k[0],id=k.slice(2),x=M[k],v=x.v;if(t==="i"&&!INC[id])continue;
     if(t==="s"){rep=true;const s=S.shelves.find(s=>s.id===id);if(x.d)S.shelves=S.shelves.filter(s=>s.id!==id);else if(s){s.name=String(v.n);s.o=v.o}else S.shelves.push({id,name:String(v.n),o:v.o})}
     else if(t==="b"){let b=bk(id);
@@ -1266,6 +1314,7 @@ async function nbAplica(M,L){
       else{if(id==="babilonia")localStorage.removeItem("bib-bab-del");const f=INC[id];if(!b){b={id:uid(),added:Date.now(),lastPage:1};S.books.push(b)}nbPon(b,v,CAMPOSI);Object.assign(b,{incluido:id,demo:false,title:f.title,author:f.author,year:f.year,genre:f.genre,pages:0,desc:f.desc});await bPut(b)}
       localStorage.setItem("bib-inc-del",JSON.stringify(del))}
     else if(t==="a"){ag=true;const o=AG.l.find(y=>y.id===id);if(x.d)AG.l=AG.l.filter(y=>y!==o);else if(o){for(const c in o)if(c!=="id")delete o[c];Object.assign(o,v,{m:x.m})}else AG.l.push({...v,id,m:x.m})}
+    else if(t==="f"||t==="n"){ap=true;const q=t==="f"?"c":"n",o=AP[q].find(y=>y.id===id);if(x.d){AP[q]=AP[q].filter(y=>y!==o);if(o&&AP.ver===o){AP.ver=null;$("#apv").classList.remove("on")}}else if(o){for(const c in o)if(c!=="id")delete o[c];Object.assign(o,v)}else AP[q].push({...v,id})}
     else if(t==="l"&&/^\d{4}-\d\d-\d\d$/.test(id)){LECT.add(id);le=true}
     else if(k==="c:perfil"&&v){CFG.nombre=String(v.n||"Usuario");CFG.foto=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.f||"")?v.f:"";cf=true}
     else if(k==="x:demos"){for(const b of S.books.filter(y=>y.demo))await bDel(b.id);S.books=S.books.filter(y=>!y.demo)}
@@ -1274,11 +1323,12 @@ async function nbAplica(M,L){
   if(rep){S.shelves.sort((a,b)=>(a.o??0)-(b.o??0)||(a.id<b.id?-1:1));await saveShelves()}
   for(const b of S.books)if(!S.shelves.some(s=>s.id===b.shelf)){b.shelf=S.shelves[0].id;await bPut(b)}
   S.books.sort((a,b)=>(a.added||0)-(b.added||0));
-  if(ag)guardarAg();if(cf)guardarCfg();if(le)localStorage.setItem("bib-lect",JSON.stringify([...LECT]));
+  for(const x of AP.n)if(!AP.c.some(c=>c.id===x.c)){let c=AP.c.find(c=>c.id==="sueltos");if(!c)AP.c.push(c={id:"sueltos",n:"Apuntes sueltos",fo:"papel",t:1,m:1});x.c=c.id;ap=true}
+  if(ap)guardarAp();if(ag)guardarAg();if(cf)guardarCfg();if(le)localStorage.setItem("bib-lect",JSON.stringify([...LECT]));
   return true;
 }
 function nbPon(b,v,cs){for(const c of cs)if(v[c]===undefined){if(c!=="shelf")delete b[c]}else b[c]=v[c];if((v.cov||"")!==nbCov(b)){delete b.cover;if(v.cov)b.covW=v.cov;else delete b.covW}}
-function nbPinta(){if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")&&document.activeElement.closest("#app"))return;renderHome();renderSide();refrescar();if($("#zoom").classList.contains("on")){if(S.shelves.some(s=>s.id===Z.id))pintarZoom();else $("#zoom").classList.remove("on")}}
+function nbPinta(){if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")&&document.activeElement.closest("#app"))return;renderHome();renderSide();refrescar();if(AP.ver&&!AP.nota&&AG.modo!=="carpeta")apAbre(AP.ver);if($("#zoom").classList.contains("on")){if(S.shelves.some(s=>s.id===Z.id))pintarZoom();else $("#zoom").classList.remove("on")}}
 const nbMal=r=>{if(r.error)throw r.error;return r.data};
 const nbListar=async c=>{let o=[],n=0;for(;;){const d=nbMal(await NB.sb.storage.from(NBC).list(NB.u.id+"/"+c,{limit:1000,offset:n}));o=o.concat(d.filter(x=>x.id!==null));if(d.length<1000)return o;n+=1000}};
 const nbSube=async(p,b,t)=>{const r=await NB.sb.storage.from(NBC).upload(NB.u.id+"/"+p,b,{contentType:t,upsert:false});if(r.error&&!/exist|duplicate/i.test(r.error.message||""))throw r.error};
@@ -1315,7 +1365,7 @@ async function nbArchivos(M){
     if(NB.sh.fh[id]&&(!hay.has(n)||!hay.has(t))){const buf=await fGet(id);if(!buf)continue;if(buf.byteLength>NBMAX){NB.big.push(b.title);continue}
       if(!hay.has(t))await nbSube("archivos/"+t,new Blob([JSON.stringify((await fGet("txt:"+b.id))||[])],{type:"application/json"}),"application/json");
       if(!hay.has(n)){nbDi("sube","Subiendo “"+b.title+"”");await nbSube("archivos/"+n,new Blob([buf],{type:"application/pdf"}),"application/pdf")}}}
-  for(const x of AG.l){const f=String(x.fondo||"");if(!f.startsWith("foto:"))continue;const k=f.slice(5),n=k+".jpg";if(!/^agf-[a-z0-9]+$/.test(k))continue;uso.add(n);const bl=await fGet(k);
+  for(const x of [...AG.l,...AP.c]){const f=String(x.fondo||x.fo||"");if(!f.startsWith("foto:"))continue;const k=f.slice(5),n=k+".jpg";if(!/^agf-[a-z0-9]+$/.test(k))continue;uso.add(n);const bl=await fGet(k);
     if(bl){if(!hay.has(n))await nbSube("archivos/"+n,bl,"image/jpeg")}else if(hay.has(n)){await fPut(k,new Blob([await nbBaja("archivos/"+n)],{type:"image/jpeg"}));cambio=true}}
   const sobra=[...hay.values()].filter(f=>!uso.has(f.name)&&Date.now()-Date.parse(f.created_at||0)>864e5*2).map(f=>NB.u.id+"/archivos/"+f.name);
   if(sobra.length)await NB.sb.storage.from(NBC).remove(sobra);
