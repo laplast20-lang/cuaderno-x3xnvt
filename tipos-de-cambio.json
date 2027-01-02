@@ -1,7 +1,7 @@
 {
  "fuente": "Banco Central de Bolivia - Tabla de Cotizaciones",
  "url": "https://www.bcb.gob.bo/librerias/indicadores/otras/ultimo.php",
- "fecha": "2027-01-01",
+ "fecha": "2027-01-02",
  "usd_bob": 11.9,
  "clp_bob": 0.01165,
  "clp_por_usd": 1021.63,
@@ -175,7 +175,12 @@
    "fecha": "2027-01-01",
    "usd_bob": 11.9,
    "clp_bob": 0.01165
+  },
+  {
+   "fecha": "2027-01-02",
+   "usd_bob": 11.9,
+   "clp_bob": 0.01165
   }
  ],
- "actualizado": "2027-01-01T19:55:48Z"
+ "actualizado": "2027-01-02T18:28:14Z"
 }
